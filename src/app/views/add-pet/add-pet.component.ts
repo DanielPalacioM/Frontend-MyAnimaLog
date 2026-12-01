@@ -22,8 +22,6 @@ export interface PetForm {
   document: File | null;
   vetName: string;
   // Salud: se guarda en Medical justo después de crear la mascota. "No sé" no es "no": UNKNOWN es el valor por defecto.
-  neuteredStatus: 'YES' | 'NO' | 'UNKNOWN';
-  neuteredAt: string;
   allergyAnswer: 'YES' | 'NO' | 'UNKNOWN';
   allergies: { allergen: string; severity: AllergySeverity }[];
 }
@@ -84,8 +82,6 @@ export class AddPetComponent implements OnInit {
     vaccine: null,
     document: null,
     vetName: '',
-    neuteredStatus: 'UNKNOWN',
-    neuteredAt: '',
     allergyAnswer: 'UNKNOWN',
     allergies: [],
   };
@@ -130,8 +126,6 @@ export class AddPetComponent implements OnInit {
           vaccine: pet.vaccine ? { type: pet.vaccine.type, date: pet.vaccine.date } : null,
           document: null,
           vetName: pet.vetName,
-          neuteredStatus: 'UNKNOWN',
-          neuteredAt: '',
           allergyAnswer: 'UNKNOWN',
           allergies: [],
         };
@@ -149,7 +143,7 @@ export class AddPetComponent implements OnInit {
   private snapshot(): string {
     const f = this.petForm;
     return JSON.stringify([f.photo, f.name, f.species, f.breed, f.sex, f.weightKg, f.heightCm, f.birthDate,
-      f.neuteredStatus, f.neuteredAt, f.allergyAnswer, f.allergies]);
+      f.allergyAnswer, f.allergies]);
   }
 
   get hasChanges(): boolean {
@@ -259,13 +253,10 @@ export class AddPetComponent implements OnInit {
     this.router.navigate(['/pet-profile', this.petId], { replaceUrl: true });
   }
 
-  /** Esterilización y alergias que el dueño contestó en el registro (solo lo que contestó; "No sé" no se manda). */
+  /** Alergias que el dueño contestó en el registro (solo lo que contestó; "No sé" no se manda). La esterilización solo la registra la veterinaria. */
   saveHealth(petId: string): Observable<unknown> {
     const f = this.petForm;
     const calls: Observable<unknown>[] = [];
-    if (f.neuteredStatus !== 'UNKNOWN') {
-      calls.push(this.petHealth.setNeutered(petId, f.neuteredStatus, f.neuteredAt || undefined));
-    }
     if (f.allergyAnswer === 'NO') {
       calls.push(this.petHealth.setAllergyStatus(petId, 'NONE_KNOWN'));
     } else if (f.allergyAnswer === 'YES') {
@@ -298,7 +289,6 @@ export class AddPetComponent implements OnInit {
   get healthChips(): { label: string; kind: string }[] {
     const f = this.petForm;
     const chips: { label: string; kind: string }[] = [];
-    if (f.neuteredStatus === 'YES') chips.push({ label: f.sex === 'FEMALE' ? '✓ Esterilizada' : '✓ Esterilizado', kind: 'ok' });
     if (f.allergyAnswer === 'NO') chips.push({ label: '✓ Sin alergias conocidas', kind: 'ok' });
     const names = f.allergyAnswer === 'YES' ? f.allergies.map(a => a.allergen.trim()).filter(Boolean) : [];
     if (names.length) chips.push({ label: `⚠ Alergia: ${names.join(', ')}`, kind: 'warn' });

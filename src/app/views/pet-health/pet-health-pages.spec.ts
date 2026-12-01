@@ -39,7 +39,6 @@ describe('Pantallas de salud de la mascota', () => {
         addAllergy: jasmine.createSpy('addAllergy').and.returnValue(of({})),
         changeAllergyState: jasmine.createSpy('changeAllergyState').and.returnValue(of({})),
         setAllergyStatus: jasmine.createSpy('setAllergyStatus').and.returnValue(of({})),
-        setNeutered: jasmine.createSpy('setNeutered').and.callFake((_: string, status: string, at?: string) => of(normalizeNeutered({ status, at, source: 'OWNER' }))),
         getWeights: jasmine.createSpy('getWeights').and.returnValue(of([
           { id: 'w2', kg: 12.5, date: '2026-11-01', note: '', source: 'CLINIC' },
           { id: 'w1', kg: 12, date: '2026-10-01', note: '', source: 'OWNER' },
@@ -149,45 +148,13 @@ describe('Pantallas de salud de la mascota', () => {
       expect(p.notice).toContain('resuelta');
     });
 
-    it('esterilización: Sí con fecha, No y No sé (sin fecha)', () => {
+    it('esterilización: solo se ve, no se edita desde la app del dueño', () => {
       const p = make();
-      p.openNeutered();
-      expect(p.nStatus).toBe('YES');
-      expect(p.nDate).toBe('2024-03-01');
-      p.pickNeutered('NO');
-      expect(p.nDate).toBe('');
-      p.saveNeutered();
-      expect(health.setNeutered).toHaveBeenCalledWith(PET, 'NO', undefined);
-      expect(p.neutered?.status).toBe('NO');
-      expect(p.neuteredOpen).toBeFalse();
-
-      p.openNeutered();
-      p.pickNeutered('UNKNOWN');
-      p.saveNeutered();
-      expect(p.neutered?.status).toBe('UNKNOWN');
-      expect(p.neuteredText).toBe('Sin confirmar');
-    });
-
-    it('esterilización: no acepta una fecha futura ni anterior al nacimiento', () => {
-      const p = make();
-      p.openNeutered();
-      p.pickNeutered('YES');
-      p.nDate = addDays(5);
-      p.saveNeutered();
-      expect(p.nError).toContain('futura');
-      p.nDate = '2020-01-01'; // nació el 2022-01-15
-      p.saveNeutered();
-      expect(p.nError).toContain('anterior al nacimiento');
-      expect(health.setNeutered).not.toHaveBeenCalled();
-    });
-
-    it('la fecha de la esterilización viaja solo con "Sí"', () => {
-      const p = make();
-      p.openNeutered();
-      p.pickNeutered('YES');
-      p.nDate = '2024-03-01';
-      p.saveNeutered();
-      expect(health.setNeutered).toHaveBeenCalledWith(PET, 'YES', '2024-03-01');
+      expect(p.neutered?.status).toBe('YES');
+      expect(p.neuteredText).toContain('2024');
+      expect((p as any).openNeutered).toBeUndefined();
+      expect((p as any).saveNeutered).toBeUndefined();
+      expect(health.setNeutered).toBeUndefined();
     });
   });
 

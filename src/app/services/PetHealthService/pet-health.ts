@@ -15,8 +15,6 @@ import {
   DewormingOverview,
   HealthError,
   HealthSummary,
-  Neutered,
-  NeuteredStatus,
   NewAllergy,
   NewDeworming,
   NewWeight,
@@ -170,17 +168,8 @@ export class PetHealthService {
       .pipe(this.mapError());
   }
 
-  // ---------- Esterilización ----------
-
-  /** `neuteredAt` solo se envía con `YES` (no puede ser futura ni anterior al nacimiento). */
-  setNeutered(petId: string, status: NeuteredStatus, at?: string): Observable<Neutered> {
-    const body: { neuteredStatus: NeuteredStatus; neuteredAt?: string } = { neuteredStatus: status };
-    if (status === 'YES' && at) body.neuteredAt = at;
-    return this.http.put<any>(`${this.baseUrl}/pets/${petId}/clinical-profile`, body).pipe(
-      map(r => normalizeNeutered(r && typeof r === 'object' ? (r.data ?? r).neutered ?? r.neutered : undefined)),
-      this.mapError()
-    );
-  }
+  // La esterilización NO se escribe desde la app del dueño: la registra la veterinaria (panel Vet) y aquí solo se lee
+  // con `getSummary`.
 
   private mapError<T>() {
     return catchError<T, Observable<never>>(err => throwError(() => parseHealthError(err)));

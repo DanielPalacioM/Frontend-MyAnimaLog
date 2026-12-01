@@ -129,7 +129,8 @@ Sin diseño de Figma; criterios del equipo (cabecera naranja + tarjeta blanca co
 - **Reglas:** el dueño declara una alergia (`SUSPECTED`); solo un veterinario la confirma. Nada se borra: se resuelve o se anula con `/corrections` y motivo. "No sé" ≠ "no tiene" (`UNKNOWN` ≠ `NONE_KNOWN`). `OWNER` y `EDITOR` registran, `VIEWER` solo lee. La próxima dosis sugerida por edad es una referencia general **que debe validar un veterinario**.
 - **Corrections:** el backend ya no acepta `PUT` en visitas, tratamientos, cirugías ni vacunas (405 `USE_CORRECTION_ENDPOINT`): `update*` de `MedicalHistoryService` y `VaccineService` ahora hacen `POST /corrections` con `reason`.
 - **Gateway (26 nov, verificado):** `/api/dewormings` y `/api/allergies` ya funcionan. `/api/pets/{id}/clinical-summary` y `/clinical-profile` siguen en 404 ("Ruta no encontrada"). Mientras tanto `getSummary` arma el resumen con desparasitación y alergias (`neuteredUnavailable`), y **solo la esterilización** dice "todavía no disponible". La del registro de mascota no se guarda (falla en silencio). Las formas de respuesta salen de la colección Postman; `normalize*` es tolerante a variantes. Falta probar de punta a punta cuando se publiquen.
-- **Pendiente en la app:** esterilización y alergias en el registro de mascota (`add-pet`), recordatorios de desparasitación en calendario y notificaciones.
+- **Esterilización (1 dic):** **solo la registra la veterinaria** (panel Vet). En la app del dueño es de solo lectura: ni se pregunta al registrar la mascota ni se edita en Salud y alertas (`setNeutered` se quitó); se ve cuando la clínica la confirma, y si no, dice "La registra tu veterinaria". Lectura por `clinical-summary`, que sigue en 404 en el gateway (1 dic).
+- **Pendiente en la app:** recordatorios de desparasitación en calendario y notificaciones.
 
 ### Plan Vet (fuente de verdad: [docs/MYANIMALOG_VET_MAESTRO.md](docs/MYANIMALOG_VET_MAESTRO.md))
 Ese documento define el plan de todo el ecosistema. Lee la sección que toque antes de trabajar en la parte Vet; no inventes contratos que no estén ahí. Lo que afecta a esta app:
@@ -146,7 +147,7 @@ Ese documento define el plan de todo el ecosistema. Lee la sección que toque an
 
 ### Agregar y editar mascota (26 nov, `views/add-pet/`)
 Figma: "Agregar mascota · Paso 1/2/3", "¡Listo!", "Mascota · Editar perfil" y "Salir sin guardar" (propuesta, x≈16300).
-- **Pasos:** 1 Quién es (foto, nombre, especie, sexo; obligatorios nombre, especie y sexo), 2 Cómo es (raza con atajos, fecha o edad aproximada, peso y altura), 3 Salud (esterilización y alergias, todo opcional). `app-step-basic-info` recibe `section` = `who` | `how` | `all`.
+- **Pasos:** 1 Quién es (foto, nombre, especie, sexo; obligatorios nombre, especie y sexo), 2 Cómo es (raza con atajos, fecha o edad aproximada, peso y altura), 3 Salud (solo alergias, opcional; la esterilización no se pregunta). `app-step-basic-info` recibe `section` = `who` | `how` | `all`.
 - **Al guardar** no va al Home: queda en la bienvenida (el perrito `app-mascot` salta, globo "¡Bienvenido, X!" y confeti) con accesos a vacunas, documentos y veterinaria.
 - **Editar:** una sola pantalla en tarjetas; "Guardar cambios" solo se activa si cambió algo. Salud se edita en `/pet-health/:petId`.
 - **Sin botón Cancelar:** atrás con datos abre la hoja "¿Salir sin guardar?". Estilos comunes en `add-pet/_add-pet-common.scss`.

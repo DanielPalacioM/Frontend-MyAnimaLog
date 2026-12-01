@@ -9,7 +9,6 @@ import {
   AllergySeverity,
   HealthError,
   Neutered,
-  NeuteredStatus,
   WeightRecord,
 } from 'src/app/models/pet-health.model';
 import {
@@ -48,11 +47,6 @@ export class HealthPage {
   readonly today = todayIso();
   readonly categories = ALLERGY_CATEGORIES;
   readonly severities = ALLERGY_SEVERITIES;
-  readonly neuteredOptions: { value: NeuteredStatus; label: string }[] = [
-    { value: 'YES', label: 'Sí' },
-    { value: 'NO', label: 'No' },
-    { value: 'UNKNOWN', label: 'No sé' },
-  ];
 
   petId = '';
   pet: Pet | null = null;
@@ -68,13 +62,6 @@ export class HealthPage {
   notice = '';
   statusError = '';
   statusBusy = false;
-
-  // Esterilización (hoja inferior)
-  neuteredOpen = false;
-  nStatus: NeuteredStatus = 'UNKNOWN';
-  nDate = '';
-  nError = '';
-  nSaving = false;
 
   // Agregar alergia (hoja inferior)
   addOpen = false;
@@ -318,42 +305,7 @@ export class HealthPage {
     });
   }
 
-  // ---------------------------------------------------------------- Esterilización
-
-  openNeutered(): void {
-    this.nStatus = this.neutered?.status ?? 'UNKNOWN';
-    this.nDate = this.neutered?.at ?? '';
-    this.nError = '';
-    this.neuteredOpen = true;
-  }
-
-  closeNeutered(): void { this.neuteredOpen = false; }
-
-  pickNeutered(v: NeuteredStatus): void {
-    this.nStatus = v;
-    if (v !== 'YES') this.nDate = '';
-  }
-
-  saveNeutered(): void {
-    if (this.nSaving) return;
-    const at = isoDate(this.nDate);
-    if (this.nStatus === 'YES' && at) {
-      if (at > this.today) { this.nError = 'La fecha no puede ser futura.'; return; }
-      const born = isoDate(this.pet?.birthDate);
-      if (born && at < born) { this.nError = 'La fecha no puede ser anterior al nacimiento.'; return; }
-    }
-    this.nSaving = true;
-    this.nError = '';
-    this.health.setNeutered(this.petId, this.nStatus, at || undefined).subscribe({
-      next: (n) => {
-        this.nSaving = false;
-        this.neuteredOpen = false;
-        this.neutered = n.status === this.nStatus ? n : { ...n, status: this.nStatus, at };
-        this.notice = 'Listo: se guardó. Tu veterinario podrá confirmarlo.';
-      },
-      error: (e: HealthError) => { this.nSaving = false; this.nError = healthErrorText(e); }
-    });
-  }
+  // La esterilización solo la registra la veterinaria: aquí únicamente se muestra (no hay formulario).
 
   goBack(): void { history.back(); }
 }

@@ -122,31 +122,8 @@ describe('PetHealthService', () => {
     });
   });
 
-  describe('esterilización', () => {
-    it('PUT /pets/{id}/clinical-profile con estado y fecha; devuelve el dato con su origen', () => {
-      let out: any;
-      service.setNeutered(PET, 'YES', '2024-03-01').subscribe(r => (out = r));
-      const req = http.expectOne(`${base}/pets/${PET}/clinical-profile`);
-      expect(req.request.method).toBe('PUT');
-      expect(req.request.body).toEqual({ neuteredStatus: 'YES', neuteredAt: '2024-03-01' });
-      req.flush({ neutered: { status: 'YES', at: '2024-03-01', source: 'OWNER' } });
-      expect(out.status).toBe('YES');
-      expect(out.source).toBe('OWNER');
-    });
-
-    it('la fecha solo se manda con YES', () => {
-      service.setNeutered(PET, 'NO', '2024-03-01').subscribe();
-      const req = http.expectOne(`${base}/pets/${PET}/clinical-profile`);
-      expect(req.request.body).toEqual({ neuteredStatus: 'NO' });
-      req.flush({ neutered: { status: 'NO' } });
-    });
-
-    it('una fecha futura o anterior al nacimiento es VALIDATION_ERROR', () => {
-      let err: HealthError | undefined;
-      service.setNeutered(PET, 'YES', '2099-01-01').subscribe({ error: e => (err = e) });
-      http.expectOne(`${base}/pets/${PET}/clinical-profile`).flush({ code: 'VALIDATION_ERROR' }, { status: 400, statusText: 'Bad Request' });
-      expect(err?.code).toBe('VALIDATION_ERROR');
-    });
+  it('la esterilización no se escribe desde la app del dueño (la registra la veterinaria)', () => {
+    expect((service as any).setNeutered).toBeUndefined();
   });
 
   describe('resumen del perfil', () => {

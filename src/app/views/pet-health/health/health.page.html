@@ -67,24 +67,21 @@
           </ng-container>
         </section>
 
-        <!-- Esterilización -->
+        <!-- Esterilización: solo la registra la veterinaria; aquí se ve (no se edita) -->
         <section class="block" data-section="neutered">
           <div class="block-head">
             <h2>Esterilización</h2>
-            <button class="link-btn" *ngIf="canEdit && neutered" (click)="openNeutered()">Editar</button>
           </div>
-          <p class="error-box" *ngIf="neuteredFailed">{{ neuteredFailed.code === 'NOT_AVAILABLE' ? 'Todavía no está disponible.' : 'No pudimos cargarla.' }}</p>
-          <button class="btn btn-outline small" *ngIf="canEdit && !neutered && neuteredFailed && neuteredFailed.code !== 'NOT_AVAILABLE'" (click)="openNeutered()">Indicar si está esterilizada</button>
-          <ng-container *ngIf="neutered">
+          <p class="error-box" *ngIf="neuteredFailed && neuteredFailed.code !== 'NOT_AVAILABLE'">No pudimos cargarla.</p>
+          <ng-container *ngIf="neutered && !neuteredFailed">
             <p class="big-value">{{ neuteredText }}</p>
             <p class="block-note" *ngIf="neuteredWho">
               <ion-icon [name]="neutered.confirmed ? 'shield-checkmark' : 'person-outline'"></ion-icon> {{ neuteredWho }}
             </p>
-            <p class="block-note" *ngIf="neutered.status === 'UNKNOWN'">
-              Ayuda a la clínica a cuidarla mejor en una cirugía o un tratamiento.
-            </p>
-            <button class="btn btn-outline small" *ngIf="canEdit && neutered.status === 'UNKNOWN'" (click)="openNeutered()">Indicar si está esterilizada</button>
           </ng-container>
+          <p class="block-note" *ngIf="!neutered || neutered.status === 'UNKNOWN'">
+            <ion-icon name="business-outline"></ion-icon> Este dato lo registra tu veterinaria cuando lo confirma en consulta; después lo verás aquí.
+          </p>
         </section>
 
         <!-- Alergias -->
@@ -141,25 +138,6 @@
       </ng-container>
     </div>
   </div>
-
-  <!-- Hoja: esterilización -->
-  <app-bottom-sheet [isOpen]="neuteredOpen" title="¿Está esterilizada?" (closed)="closeNeutered()">
-    <div class="sheet-scroll">
-      <div class="seg" role="radiogroup" aria-label="Esterilización">
-        <button type="button" role="radio" class="seg-opt" *ngFor="let o of neuteredOptions" [class.on]="nStatus === o.value" [attr.aria-checked]="nStatus === o.value" (click)="pickNeutered(o.value)">{{ o.label }}</button>
-      </div>
-      <div class="field" *ngIf="nStatus === 'YES'">
-        <span class="field-label">¿Cuándo? <small>(opcional, puede ser aproximado)</small></span>
-        <app-date-picker-field placeholder="Fecha de la cirugía" [value]="nDate" [max]="today" (valueChange)="nDate = $event"></app-date-picker-field>
-      </div>
-      <p class="field-hint">"No sé" es una respuesta válida: no afirmamos que lo esté ni que no.</p>
-      <p class="field-error" *ngIf="nError" role="alert">{{ nError }}</p>
-    </div>
-    <div class="sheet-actions">
-      <button class="btn btn-primary" [disabled]="nSaving" (click)="saveNeutered()">{{ nSaving ? 'Guardando...' : 'Guardar' }}</button>
-      <button class="btn btn-outline" (click)="closeNeutered()">Cancelar</button>
-    </div>
-  </app-bottom-sheet>
 
   <!-- Hoja: registrar peso -->
   <app-bottom-sheet [isOpen]="weightOpen" title="Registrar peso" (closed)="closeWeight()">

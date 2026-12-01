@@ -1,7 +1,7 @@
 import { of, throwError } from 'rxjs';
 import { AddPetComponent } from './add-pet.component';
 
-// Esterilización y alergias que se contestan al registrar la mascota (se guardan en Medical tras crearla).
+// Alergias que se contestan al registrar la mascota (se guardan en Medical tras crearla). La esterilización la registra solo la veterinaria.
 describe('AddPetComponent · salud al registrar', () => {
   let health: any;
   let pets: any;
@@ -9,7 +9,6 @@ describe('AddPetComponent · salud al registrar', () => {
 
   const make = () => {
     health = {
-      setNeutered: jasmine.createSpy('setNeutered').and.returnValue(of({})),
       setAllergyStatus: jasmine.createSpy('setAllergyStatus').and.returnValue(of({})),
       addAllergy: jasmine.createSpy('addAllergy').and.returnValue(of({})),
     };
@@ -23,19 +22,8 @@ describe('AddPetComponent · salud al registrar', () => {
   it('por defecto no se manda nada: "No sé" no es "no"', () => {
     const c = make();
     c.saveHealth('p-1').subscribe();
-    expect(health.setNeutered).not.toHaveBeenCalled();
     expect(health.setAllergyStatus).not.toHaveBeenCalled();
     expect(health.addAllergy).not.toHaveBeenCalled();
-  });
-
-  it('esterilizada con fecha: la manda; "No" la manda sin fecha', () => {
-    const c = make();
-    c.petForm = { ...c.petForm, neuteredStatus: 'YES', neuteredAt: '2024-03-01' };
-    c.saveHealth('p-1').subscribe();
-    expect(health.setNeutered).toHaveBeenCalledWith('p-1', 'YES', '2024-03-01');
-    c.petForm = { ...c.petForm, neuteredStatus: 'NO', neuteredAt: '' };
-    c.saveHealth('p-1').subscribe();
-    expect(health.setNeutered).toHaveBeenCalledWith('p-1', 'NO', undefined);
   });
 
   it('"No tiene alergias" guarda NONE_KNOWN; con alergias las declara una por una (sin las vacías)', () => {
@@ -52,11 +40,11 @@ describe('AddPetComponent · salud al registrar', () => {
 
   it('si un dato de salud falla, la mascota igual queda creada y se sigue', () => {
     const c = make();
-    health.setNeutered.and.returnValue(throwError(() => ({ code: 'NOT_AVAILABLE' })));
-    c.petForm = { ...c.petForm, name: 'Luna', species: 'Perro', sex: 'FEMALE', neuteredStatus: 'YES' };
+    health.addAllergy.and.returnValue(throwError(() => ({ code: 'NOT_AVAILABLE' })));
+    c.petForm = { ...c.petForm, name: 'Luna', species: 'Perro', sex: 'FEMALE', allergyAnswer: 'YES', allergies: [{ allergen: 'Pollo', severity: 'MILD' }] };
     c.savePet();
     expect(pets.addPet).toHaveBeenCalled();
-    expect(health.setNeutered).toHaveBeenCalledWith('p-1', 'YES', undefined);
+    expect(health.addAllergy).toHaveBeenCalled();
     // Se queda en la bienvenida (el perrito le da la bienvenida) en vez de ir al inicio
     expect(router.navigate).not.toHaveBeenCalled();
     expect(c.saved).toEqual({ id: 'p-1', name: 'Luna' });
@@ -89,8 +77,8 @@ describe('AddPetComponent · salud al registrar', () => {
   it('la bienvenida resume la mascota y su salud', () => {
     const c = make();
     c.petForm = { ...c.petForm, name: 'Milo', species: 'perro', sex: 'MALE', breed: 'Pastor Alemán', ageMonths: 11,
-      neuteredStatus: 'YES', allergyAnswer: 'YES', allergies: [{ allergen: 'Pollo', severity: 'MODERATE' }] };
+      allergyAnswer: 'YES', allergies: [{ allergen: 'Pollo', severity: 'MODERATE' }] };
     expect(c.petLine).toBe('Perro · Pastor Alemán · 11 meses');
-    expect(c.healthChips.map(h => h.label)).toEqual(['✓ Esterilizado', '⚠ Alergia: Pollo']);
+    expect(c.healthChips.map(h => h.label)).toEqual(['⚠ Alergia: Pollo']);
   });
 });

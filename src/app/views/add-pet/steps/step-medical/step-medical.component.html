@@ -5,19 +5,6 @@
     <p>Todo en este paso es opcional. Si no lo sabes, elige «No sé»: puedes completarlo después desde el perfil.</p>
   </div>
 
-  <!-- ESTERILIZACIÓN -->
-  <section class="card">
-    <h3 class="card-title">
-      <span class="card-ic"><ion-icon name="shield-checkmark-outline"></ion-icon></span>
-      <span class="ct">Esterilización<small>Ayuda a la clínica en una cirugía o un tratamiento.</small></span>
-    </h3>
-    <p class="q">¿Está {{ data.sex === 'FEMALE' ? 'esterilizada' : 'esterilizado' }}?</p>
-    <div class="seg" role="radiogroup" aria-label="Esterilización">
-      <button type="button" role="radio" *ngFor="let o of yesNo" [class.on]="neuteredStatus === o.value" [attr.aria-checked]="neuteredStatus === o.value" (click)="pickNeutered(o.value)">{{ o.label }}</button>
-    </div>
-    <app-date-picker-field *ngIf="neuteredStatus === 'YES'" placeholder="¿Cuándo? (opcional)" [value]="neuteredAt" [max]="today" (valueChange)="neuteredAt = $event; emit()"></app-date-picker-field>
-  </section>
-
   <!-- ALERGIAS -->
   <section class="card">
     <h3 class="card-title">

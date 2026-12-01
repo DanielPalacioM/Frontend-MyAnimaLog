@@ -9,7 +9,7 @@ import {
 } from 'src/app/shared/utils/pet-health.util';
 
 /**
- * Tarjeta "Salud y alertas" del perfil de la mascota: esterilización y alergias de un vistazo.
+ * Tarjeta "Salud y alertas" del perfil de la mascota: esterilización (solo la registra la veterinaria) y alergias de un vistazo.
  * "No sé" no es "no tiene": con el dato sin preguntar la tarjeta lo dice, nunca afirma que no hay alergias.
  */
 @Component({
@@ -28,8 +28,8 @@ import {
           <span class="hc-ico"><ion-icon name="shield-checkmark-outline"></ion-icon></span>
           <div class="hc-main">
             <p class="hc-name">Esterilizada</p>
-            <p class="hc-sub" *ngIf="summary.neuteredUnavailable">Pronto podrás indicarlo aquí</p>
-            <p class="hc-sub" *ngIf="!summary.neuteredUnavailable">{{ neutered }}<span *ngIf="neuteredFrom"> · {{ neuteredFrom }}</span></p>
+            <p class="hc-sub" *ngIf="summary.neuteredUnavailable || summary.neutered.status === 'UNKNOWN'">La registra tu veterinaria</p>
+            <p class="hc-sub" *ngIf="!summary.neuteredUnavailable && summary.neutered.status !== 'UNKNOWN'">{{ neutered }}<span *ngIf="neuteredFrom"> · {{ neuteredFrom }}</span></p>
           </div>
         </div>
 
