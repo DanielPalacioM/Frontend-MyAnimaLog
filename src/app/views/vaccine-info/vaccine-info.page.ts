@@ -133,10 +133,6 @@ export class VaccineInfoPage implements OnInit {
     console.log('descargar:', this.vaccine.docName);
   }
 
-  toggleReminder() {
-    this.vaccine.reminderActive = !this.vaccine.reminderActive;
-  }
-
   goToCalendar() {
     this.router.navigate(['/calendar']);
   }
@@ -145,10 +141,6 @@ export class VaccineInfoPage implements OnInit {
     this.router.navigate(['/register-vaccine'], {
       queryParams: { id: this.vaccineId, petId: this.petId, mode: 'edit' }
     });
-  }
-
-  delete() {
-    history.back();
   }
 
   goBack() {

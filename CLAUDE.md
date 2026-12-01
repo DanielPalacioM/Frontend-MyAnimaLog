@@ -130,7 +130,7 @@ Sin diseño de Figma; criterios del equipo (cabecera naranja + tarjeta blanca co
 - **Corrections:** el backend ya no acepta `PUT` en visitas, tratamientos, cirugías ni vacunas (405 `USE_CORRECTION_ENDPOINT`): `update*` de `MedicalHistoryService` y `VaccineService` ahora hacen `POST /corrections` con `reason`.
 - **Gateway (26 nov, verificado):** `/api/dewormings` y `/api/allergies` ya funcionan. `/api/pets/{id}/clinical-summary` y `/clinical-profile` siguen en 404 ("Ruta no encontrada"). Mientras tanto `getSummary` arma el resumen con desparasitación y alergias (`neuteredUnavailable`), y **solo la esterilización** dice "todavía no disponible". La del registro de mascota no se guarda (falla en silencio). Las formas de respuesta salen de la colección Postman; `normalize*` es tolerante a variantes. Falta probar de punta a punta cuando se publiquen.
 - **Esterilización (1 dic):** **solo la registra la veterinaria** (panel Vet). En la app del dueño es de solo lectura: ni se pregunta al registrar la mascota ni se edita en Salud y alertas (`setNeutered` se quitó); se ve cuando la clínica la confirma, y si no, dice "La registra tu veterinaria". Lectura por `clinical-summary`, que sigue en 404 en el gateway (1 dic).
-- **Pendiente en la app:** recordatorios de desparasitación en calendario y notificaciones.
+- **Recordatorios (1 dic):** la próxima desparasitación se agrega al calendario al registrarla.
 
 ### Plan Vet (fuente de verdad: [docs/MYANIMALOG_VET_MAESTRO.md](docs/MYANIMALOG_VET_MAESTRO.md))
 Ese documento define el plan de todo el ecosistema. Lee la sección que toque antes de trabajar en la parte Vet; no inventes contratos que no estén ahí. Lo que afecta a esta app:
@@ -169,9 +169,15 @@ Contrato real en `docs/WALKIN_PETS.md` y `docs/WALKIN_CONTRATO.md` (los de Desca
 - **Lógica pura** en `shared/utils/claim.util.ts`; servicio `ClaimService`. **Falta que backend ponga `CLAIM_BASE_URL` = `https://project-ea0d4de8-cedf-4542-8fa.web.app/claim`** (hoy el enlace sale con `https://myanimalog.invalid/claim`).
 - Pets ya tiene rutas nuevas que la app aún no usa (las viejas siguen vivas, marcadas deprecadas): `GET /pets/me`, `/pets/shared/me`, `/pets/invitations/me`, `PATCH /pets/{id}`.
 
+### Rutas de Pets, vacunas, recordatorios y APK (1 dic)
+- **Rutas oficiales de Pets** (las viejas siguen vivas pero deprecadas): `GET /pets/me`, `/pets/shared/me`, `/pets/invitations/me`; aceptar una invitación manda `{}` (la identidad sale del token). `ownerId`/`userId` en el resto son legado aceptado. Probado en `pets-official-routes.spec.ts`.
+- **Vacuna:** "Editar" carga la vacuna y la guarda como corrección con **motivo obligatorio** (`POST /vaccines/{id}/corrections`; una vacuna que registró una clínica da 403). "Eliminar" se quitó: las vacunas no se borran, no hay endpoint. El toggle falso del recordatorio se quitó.
+- **Próxima dosis en el calendario:** al registrar una vacuna o una desparasitación con próxima dosis, se crea un evento (9:00, aviso el día anterior si sigue vigente). Lógica pura en `shared/utils/next-dose-event.util.ts`.
+- **APK de prueba:** `capacitor.config.ts` (id `com.myanimalog.app`, `CapacitorHttp` activo por CORS), carpeta `android/` y `.github/workflows/apk.yml` (GitHub arma el APK debug; sin Android Studio). Sin compilar aún fuera de este PC. Detalles y límites (Google login, mapa) en `docs/PENDIENTES_Y_BLOQUEOS.md`.
+- **Lo que falta y depende de otros** (backend, pruebas, informe de grado): `docs/PENDIENTES_Y_BLOQUEOS.md`.
+
 ## Pendientes generales
 - Poner cuotas diarias en Google Maps Platform y una alerta de presupuesto.
 - Agregar `.firebase/` al `.gitignore`.
 - Poner las imágenes del tutorial en `src/assets/images/Tutorial/` (`01-home.png` … `09-maps.png`).
-- **Info de la vacuna:** "Eliminar" no borra nada (no hay endpoint), el toggle del recordatorio y el documento adjunto no se guardan, y "Editar" no carga la vacuna en `register-vaccine`.
-- "Quitar anuncios" (menú del Home) solo muestra un aviso: falta la función.
+- **Info de la vacuna:** el documento adjunto no se guarda (no hay endpoint de documentos de vacuna).

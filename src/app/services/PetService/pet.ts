@@ -65,7 +65,8 @@ private mapPets(raw: any[]): Pet[] {
       observer.complete();
     });
   }
-  return this.http.get<any[]>(`${this.baseUrl}/user/${ownerId}`).pipe(
+  // `GET /pets/me` (oficial; `/pets/user/{id}` quedó deprecada): el dueño sale del token.
+  return this.http.get<any[]>(`${this.baseUrl}/me`).pipe(
     map(raw => this.mapPets(raw))
   );
 }

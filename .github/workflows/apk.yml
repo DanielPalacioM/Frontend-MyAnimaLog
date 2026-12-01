@@ -1,0 +1,46 @@
+name: APK de prueba
+
+# Arma un APK de prueba (debug) para instalar en el celular, sin Android Studio.
+# Se corre solo al subir a `dev`, o a mano desde la pestaña Actions → "APK de prueba" → Run workflow.
+# El APK queda en la ejecución, en "Artifacts" (se conserva 14 días).
+on:
+  push:
+    branches: [dev]
+  workflow_dispatch:
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      # Capacitor 7 exige Java 21.
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - run: npm ci
+
+      - name: Compilar la app web (producción)
+        run: npx ng build --configuration production
+
+      - name: Copiar la web al proyecto Android
+        run: npx cap sync android
+
+      - name: Armar el APK (debug)
+        working-directory: android
+        # En Windows git no guarda el permiso de ejecución del wrapper.
+        run: chmod +x gradlew && ./gradlew assembleDebug --no-daemon
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MyAnimaLog-debug-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 14

@@ -91,23 +91,19 @@
       <div class="reminder-card">
         <ion-icon name="notifications-outline" class="reminder-bell"></ion-icon>
         <div class="reminder-info">
-          <span class="reminder-title">Vaccine_Due</span>
-          <span class="reminder-sub">Envío: {{ vaccine.reminderDate }} - 1 día antes</span>
+          <span class="reminder-title">Aviso de la próxima dosis</span>
+          <span class="reminder-sub">Te avisamos 1 día antes ({{ vaccine.reminderDate }})</span>
         </div>
-        <ion-icon
-          [name]="vaccine.reminderActive ? 'toggle' : 'toggle-outline'"
-          class="toggle-icon"
-          [class.active]="vaccine.reminderActive"
-          (click)="toggleReminder()">
-        </ion-icon>
       </div>
       </ng-container>
 
 
+      <p class="no-delete-note">Las vacunas no se borran: si hubo un error, usa Editar y escribe el motivo; queda el historial de cambios.</p>
+
       <!-- BOTONES -->
       <div class="info-footer">
         <button class="btn-edit" (click)="edit()">Editar</button>
-        <button class="btn-delete" (click)="delete()">Eliminar</button>
+        <button class="btn-delete" (click)="goBack()">Volver</button>
       </div>
 
     </div>

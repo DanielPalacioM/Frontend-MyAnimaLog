@@ -2,6 +2,8 @@ import { Component } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Pet } from 'src/app/services/PetService/pet';
 import { PetHealthService } from 'src/app/services/PetHealthService/pet-health';
+import { CalendarService } from 'src/app/services/CalendarService/calendar';
+import { nextDoseEvent } from 'src/app/shared/utils/next-dose-event.util';
 import { DewormingKind, HealthError, NewDeworming } from 'src/app/models/pet-health.model';
 import {
   DEWORMING_KINDS,
@@ -43,13 +45,15 @@ export class RegisterDewormingPage {
   nextDose = '';
   /** El usuario cambió la próxima dosis a mano: ya no se recalcula sola. */
   nextEdited = false;
+  /** Agregar la próxima dosis al calendario, con aviso un día antes. */
+  remindNext = true;
   notes = '';
 
   saving = false;
   error = '';
   submitted = false;
 
-  constructor(private route: ActivatedRoute, private router: Router, private health: PetHealthService) {}
+  constructor(private route: ActivatedRoute, private router: Router, private health: PetHealthService, private calendar?: CalendarService) {}
 
   ngOnInit(): void {
     this.petId = this.route.snapshot.paramMap.get('petId') || '';
@@ -137,6 +141,7 @@ export class RegisterDewormingPage {
     this.health.addDeworming(body).subscribe({
       next: () => {
         this.saving = false;
+        this.scheduleNext(body.product);
         this.router.navigate(['/pet-health', this.petId, 'deworming'], { replaceUrl: true });
       },
       error: (e: HealthError) => {
@@ -144,6 +149,15 @@ export class RegisterDewormingPage {
         this.error = healthErrorText(e);
       }
     });
+  }
+
+  /** La próxima dosis queda en el calendario (si el dueño lo dejó activo). Si falla, la desparasitación ya quedó guardada. */
+  private scheduleNext(product: string): void {
+    const next = isoDate(this.nextDose);
+    if (!this.remindNext || !next || !this.calendar) return;
+    const ev = nextDoseEvent({ petId: this.petId, petName: this.pet?.name || '', what: product, kind: 'DEWORMING', nextDose: next, remind: true });
+    if (!ev) return;
+    this.calendar.createEvent(ev).subscribe({ error: (err) => console.error('❌ No se pudo agendar la próxima desparasitación:', err) });
   }
 
   cancel(): void { history.back(); }

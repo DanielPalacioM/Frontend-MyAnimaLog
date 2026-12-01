@@ -3,6 +3,8 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { VaccineService } from 'src/app/services/VaccineService/vaccine/vaccine';
 import { PetService } from 'src/app/services/PetService/pet';
 import { NotificationService } from 'src/app/services/NotificationService/notification';
+import { CalendarService } from 'src/app/services/CalendarService/calendar';
+import { nextDoseEvent, reminderDayLabel } from 'src/app/shared/utils/next-dose-event.util';
 
 @Component({
   selector: 'app-register-vaccine',
@@ -27,7 +29,13 @@ export class RegisterVaccineComponent implements OnInit {
   attachedFileName = '';
   attachedFileSize = '';
 
-  // Agendar cita (UI local por ahora — no hay servicio de calendario todavía)
+  /** Edición: la vacuna a corregir (`?id=&mode=edit`). El backend no edita: guarda una versión nueva con motivo. */
+  editId = '';
+  get editMode(): boolean { return !!this.editId; }
+  correctionReason = '';
+  loadingVaccine = false;
+
+  // Próxima dosis en el calendario (crea un evento con aviso un día antes)
   scheduleAppointment = true;
   reminderActive = true;
   suggestedDate = '';
@@ -48,7 +56,8 @@ export class RegisterVaccineComponent implements OnInit {
     private route: ActivatedRoute,
     private vaccineService: VaccineService,
     private petService: PetService,
-    private notificationService: NotificationService
+    private notificationService: NotificationService,
+    private calendarService: CalendarService
   ) {}
 
   ngOnInit() {
@@ -58,6 +67,39 @@ export class RegisterVaccineComponent implements OnInit {
       return;
     }
     this.loadPetInfo();
+    if (this.route.snapshot.queryParamMap.get('mode') === 'edit') {
+      this.editId = this.route.snapshot.queryParamMap.get('id') || '';
+      if (this.editId) this.loadVaccineToEdit();
+    }
+  }
+
+  /** El backend no tiene GET por id: se piden las vacunas de la mascota y se busca la que se edita. */
+  private loadVaccineToEdit() {
+    this.loadingVaccine = true;
+    this.vaccineService.getVaccinesByPet(this.petId).subscribe({
+      next: (list) => {
+        const v = list.find(x => x.id === this.editId);
+        this.loadingVaccine = false;
+        if (!v) { alert('No encontramos esa vacuna.'); this.cancel(); return; }
+        const day = (s?: string | null) => (s ? String(s).slice(0, 10) : '');
+        this.vaccineType = v.name;
+        this.appliedDate = day(v.applicationDate);
+        this.nextDoseDate = day(v.nextDoseDate);
+        this.lotId = v.lotNumber || '';
+        this.vetName = v.veterinarian || '';
+        this.description = v.notes || '';
+        this.scheduleAppointment = false; // al corregir no se agenda otra cita
+      },
+      error: (err) => {
+        this.loadingVaccine = false;
+        console.error('❌ Error cargando la vacuna a editar:', err);
+        alert('No se pudo cargar la vacuna. Intenta de nuevo.');
+      }
+    });
+  }
+
+  get reminderLabel(): string {
+    return this.nextDoseDate ? reminderDayLabel(this.nextDoseDate) : '';
   }
 
   private loadPetInfo() {
@@ -118,6 +160,11 @@ export class RegisterVaccineComponent implements OnInit {
       return;
     }
 
+    if (this.editMode && !this.correctionReason.trim()) {
+      alert('Escribe el motivo de la corrección: la vacuna no se borra, queda una versión nueva con tu motivo.');
+      return;
+    }
+
     this.saving = true;
 
     const payload = {
@@ -130,10 +177,27 @@ export class RegisterVaccineComponent implements OnInit {
       notes: this.description,
     };
 
+    if (this.editMode) {
+      const { petId: _p, ...changes } = payload;
+      this.vaccineService.updateVaccine(this.editId, changes, this.correctionReason.trim()).subscribe({
+        next: () => {
+          this.saving = false;
+          this.router.navigate(['/vaccine-timeline'], { queryParams: { petId: this.petId }, replaceUrl: true });
+        },
+        error: (err) => {
+          this.saving = false;
+          console.error('❌ Error corrigiendo la vacuna:', err);
+          alert(err?.status === 403 ? 'Esta vacuna la registró una clínica y solo ella puede corregirla.' : 'No se pudo guardar la corrección. Intenta de nuevo.');
+        }
+      });
+      return;
+    }
+
     this.vaccineService.createVaccine(payload).subscribe({
       next: (vaccine) => {
         console.log('✅ Vacuna registrada exitosamente:', vaccine);
         this.notifyVaccineRegistered();
+        this.scheduleNextDose();
         this.saving = false;
         this.router.navigate(['/vaccine-timeline'], { queryParams: { petId: this.petId }, replaceUrl: true });
       },
@@ -142,6 +206,19 @@ export class RegisterVaccineComponent implements OnInit {
         console.error('❌ Error registrando vacuna:', err);
         alert('No se pudo registrar la vacuna. Intenta de nuevo.');
       }
+    });
+  }
+
+  /** Crea en el calendario el evento de la próxima dosis (con aviso un día antes si el dueño lo dejó activo). */
+  private scheduleNextDose(): void {
+    if (!this.scheduleAppointment) return;
+    const ev = nextDoseEvent({
+      petId: this.petId, petName: this.petName, what: this.vaccineType, kind: 'VACCINE',
+      nextDose: this.nextDoseDate.slice(0, 10), remind: this.reminderActive,
+    });
+    if (!ev) return;
+    this.calendarService.createEvent(ev).subscribe({
+      error: (err) => console.error('❌ No se pudo agendar la próxima dosis en el calendario:', err)
     });
   }
 

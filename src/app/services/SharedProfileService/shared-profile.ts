@@ -69,7 +69,7 @@ export class SharedProfileService {
     );
   }
 
-  // GET /pets/shared?userId=...  -> mascotas compartidas CONMIGO (a mi cuidado)
+  // GET /pets/shared/me  -> mascotas compartidas CONMIGO (a mi cuidado). Oficial; `/pets/shared?userId=` quedó deprecada.
   // Este endpoint solo devuelve el acceso (petId + rol), sin los datos de la
   // mascota. Por eso se completa cada una con GET /pets/{id}, igual que hace
   // Pet Profile.
@@ -91,10 +91,7 @@ export class SharedProfileService {
   }
 
   private getSharedAccessList(): Observable<SharedPet[]> {
-    const userId = this.getOwnerId();
-    return this.http.get<any>(`${this.baseUrl}/shared`, {
-      params: { userId }
-    }).pipe(
+    return this.http.get<any>(`${this.baseUrl}/shared/me`).pipe(
       map(res => this.asList(res).map(p => this.normalizeSharedPet(p)))
     );
   }
@@ -192,13 +189,13 @@ export class SharedProfileService {
     });
   }
 
-  // GET /pets/invitations/pending  -> invitaciones pendientes PARA MÍ (para notificaciones)
+  // GET /pets/invitations/me  -> invitaciones pendientes PARA MÍ (para notificaciones). Oficial; `/pets/invitations/pending` quedó deprecada.
   // Sin email: el backend lo saca del JWT. El backend no genera una
   // notificación para el invitado, así que la vista de Notificaciones las
   // pide por aquí. Se normaliza porque la respuesta puede venir en
   // snake_case (pet_id, access_role, ...).
   getMyPendingInvitations(): Observable<PetInvitation[]> {
-    return this.http.get<any>(`${this.baseUrl}/invitations/pending`).pipe(
+    return this.http.get<any>(`${this.baseUrl}/invitations/me`).pipe(
       map(res => {
         return this.asList(res)
           .map(i => this.normalizeInvitation(i))
@@ -233,14 +230,13 @@ export class SharedProfileService {
     return this.http.get(`${this.baseUrl}/invitations/${invitationToken}/expired`);
   }
 
-  // POST /pets/invitations/{token}/accept  { userId }  (sin body -> 400)
+  // POST /pets/invitations/{token}/accept  (la identidad sale del token; el cuerpo es `{}`, sin él responde 400)
   acceptInvitation(invitationToken: string): Observable<any> {
-    const userId = this.getOwnerId();
-    return this.http.post(`${this.baseUrl}/invitations/${invitationToken}/accept`, { userId });
+    return this.http.post(`${this.baseUrl}/invitations/${invitationToken}/accept`, {});
   }
 
   // POST /pets/invitations/{token}/reject  (sin body)
   rejectInvitation(invitationToken: string): Observable<any> {
-    return this.http.post(`${this.baseUrl}/invitations/${invitationToken}/reject`, null);
+    return this.http.post(`${this.baseUrl}/invitations/${invitationToken}/reject`, {});
   }
 }

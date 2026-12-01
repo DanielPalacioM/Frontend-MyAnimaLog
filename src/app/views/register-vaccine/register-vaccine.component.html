@@ -6,7 +6,7 @@
       <button class="back-btn" (click)="goBack()">
         <ion-icon name="arrow-back-outline"></ion-icon>
       </button>
-      <h1 class="vaccine-title">Registrar vacuna</h1>
+      <h1 class="vaccine-title">{{ editMode ? 'Editar vacuna' : 'Registrar vacuna' }}</h1>
     </div>
 
     <!-- PET CHIP — naranja -->
@@ -126,12 +126,27 @@
         </div>
       </div>
 
-      <!-- AGENDAR PRÓXIMA CITA -->
-      <div class="section-card">
+      <!-- Corrección: la vacuna no se borra ni se pisa; queda una versión nueva con el motivo -->
+      <div class="section-card" *ngIf="editMode">
         <div class="section-card-header">
           <ion-icon name="create-outline" class="edit-icon"></ion-icon>
-          <span class="section-card-title">Agendar próxima cita</span>
-          <span class="section-card-sub">Appoiment</span>
+          <span class="section-card-title">Motivo de la corrección</span>
+        </div>
+        <div class="appointment-detail">
+          <div class="input-wrap">
+            <input class="field-input" type="text" maxlength="200" placeholder="Ej. Escribí mal la fecha"
+                   [(ngModel)]="correctionReason" aria-label="Motivo de la corrección" />
+          </div>
+          <p class="section-card-sub" style="margin: 8px 0 0">La vacuna no se borra: queda el historial de cambios con tu motivo.</p>
+        </div>
+      </div>
+
+      <!-- AGENDAR PRÓXIMA CITA -->
+      <div class="section-card" *ngIf="!editMode">
+        <div class="section-card-header">
+          <ion-icon name="create-outline" class="edit-icon"></ion-icon>
+          <span class="section-card-title">Agendar la próxima dosis</span>
+          <span class="section-card-sub">En tu calendario</span>
           <ion-icon
             [name]="scheduleAppointment ? 'toggle' : 'toggle-outline'"
             class="toggle-icon"
@@ -155,12 +170,12 @@
           </div>
 
           <div class="detail-row">
-            <span class="detail-label">Fecha sugerida</span>
-            <app-date-picker-field placeholder="Fecha sugerida" [(value)]="suggestedDate"></app-date-picker-field>
+            <span class="detail-label">Fecha de la dosis</span>
+            <app-date-picker-field placeholder="Fecha de la próxima dosis" [(value)]="nextDoseDate"></app-date-picker-field>
           </div>
 
           <div class="detail-row">
-            <span class="detail-label">Motivo (AUTO)</span>
+            <span class="detail-label">Evento</span>
             <div class="input-wrap disabled-wrap">
               <img src="assets/images/AddVaccine/Motivo.png" alt="" class="field-img-icon" />
               <span class="disabled-text">{{ motivo || 'Refuerzo Parvovirus' }}</span>
@@ -170,11 +185,11 @@
       </div>
 
       <!-- RECORDATORIO -->
-      <div class="reminder-card">
+      <div class="reminder-card" *ngIf="!editMode && scheduleAppointment && nextDoseDate">
         <ion-icon name="notifications-outline" class="reminder-icon"></ion-icon>
         <div class="reminder-info">
-          <span class="reminder-title">Recordatorio activo</span>
-          <span class="reminder-sub">VACONE_DUE 15 ene 2025 1 día antes</span>
+          <span class="reminder-title">Avisarme un día antes</span>
+          <span class="reminder-sub">{{ reminderActive ? 'Te avisamos el ' + reminderLabel : 'Sin aviso: solo queda en el calendario' }}</span>
         </div>
         <ion-icon
           [name]="reminderActive ? 'toggle' : 'toggle-outline'"
@@ -186,7 +201,7 @@
 
       <!-- BOTONES -->
       <div class="vaccine-footer">
-        <button class="btn-primary" (click)="save()">Guardar vacuna + cita</button>
+        <button class="btn-primary" [disabled]="saving || loadingVaccine" (click)="save()">{{ saving ? 'Guardando…' : editMode ? 'Guardar corrección' : (scheduleAppointment && nextDoseDate ? 'Guardar vacuna y agendar dosis' : 'Guardar vacuna') }}</button>
         <div class="footer-secondary">
           <button class="btn-secondary" (click)="cancel()">Cancelar</button>
         </div>
