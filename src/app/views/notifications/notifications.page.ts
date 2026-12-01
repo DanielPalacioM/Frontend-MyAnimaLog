@@ -10,12 +10,14 @@ import { SharedProfileService } from 'src/app/services/SharedProfileService/shar
 import { AppNotificationDto } from 'src/app/models/notification.model';
 import { PetInvitation } from 'src/app/models/shared-profile.model';
 import { dedupeByContent, humanizeNotification, isNoiseNotification } from 'src/app/shared/utils/notification-text.util';
-
-
+import { DaySection, NotifKind, PetRef, groupByDay, notificationKind, relativeTime } from 'src/app/shared/utils/notification-view.util';
 
 // Prefijo para distinguir las tarjetas que salen de invitaciones pendientes
 // (GET /pets/invitations/pending) de las notificaciones normales.
 const INVITATION_PREFIX = 'inv:';
+
+/** Notificación lista para pintar: texto legible + ícono, color y destino. */
+export type NotifView = AppNotification & { kind: NotifKind };
 
 @Component({
   selector: 'app-notifications',
@@ -25,15 +27,19 @@ const INVITATION_PREFIX = 'inv:';
 })
 export class NotificationsPage implements OnInit {
 
-  notifications: AppNotification[] = [];
-  showHidden: boolean = false;
-  loading: boolean = false;
-  loadError: boolean = false;
+  notifications: NotifView[] = [];
+  filter: 'all' | 'unread' = 'all';
+  loading = false;
+  loadError = false;
+  /** Ya se cargó al menos una vez (para no mostrar el estado vacío antes de tiempo). */
+  loaded = false;
+  busyInvitation: string | null = null;
 
-  // "Ver más" al estilo Gmail: en vez de pintar de una las notificaciones
-  // (pueden ser cientos), se muestran de a poco.
-  readonly pageSize = 15;
+  // "Ver más" al estilo Gmail: se muestran de a poco (pueden ser cientos).
+  readonly pageSize = 20;
   visibleCount = this.pageSize;
+
+  private pets: PetRef[] = [];
 
   constructor(
     private router: Router,
@@ -47,21 +53,20 @@ export class NotificationsPage implements OnInit {
     this.loadNotifications();
   }
 
-  // Se vuelve a cargar cada vez que se entra a la vista (Ionic), así se
-  // reflejan notificaciones nuevas que hayan llegado mientras el usuario
-  // estaba en otra pantalla.
+  // Se vuelve a cargar cada vez que se entra a la vista (Ionic).
   ionViewWillEnter() {
-    this.loadNotifications();
+    if (this.loaded) this.loadNotifications();
   }
 
-  loadNotifications() {
-    this.loading = true;
+  refresh(ev: any) {
+    this.loadNotifications(() => ev?.target?.complete?.());
+  }
+
+  loadNotifications(done?: () => void) {
+    this.loading = !this.loaded;
 
     forkJoin({
-      // Reintenta una vez sola antes de rendirse: si el gateway responde con
-      // un glitch pasajero (ej. varias pantallas pidiendo cosas a la vez),
-      // no queremos vaciar la lista por eso. Si de plano falla, "notifications"
-      // llega como null y se conserva lo que ya había en pantalla.
+      // Reintenta una vez antes de rendirse; si falla, se conserva lo que ya había en pantalla.
       notifications: this.notificationService.getNotifications().pipe(
         retry(1),
         catchError((err) => {
@@ -72,8 +77,7 @@ export class NotificationsPage implements OnInit {
       ),
       myPets: this.petService.getPets().pipe(catchError(() => of([]))),
       petsInCare: this.sharedProfileService.getPetsInMyCare().pipe(catchError(() => of([]))),
-      // El backend guarda la invitación solo con el email y no crea una
-      // notificación para el invitado, así que se traen aparte.
+      // El backend guarda la invitación solo con el email y no crea una notificación para el invitado.
       invitations: this.sharedProfileService.getMyPendingInvitations().pipe(
         catchError((err) => {
           console.error('❌ Error cargando invitaciones pendientes:', err);
@@ -82,46 +86,40 @@ export class NotificationsPage implements OnInit {
       )
     }).subscribe(({ notifications, myPets, petsInCare, invitations }) => {
       this.loading = false;
-
-      if (notifications === null) {
-        return; // el GET falló y ya se conservó la lista anterior
-      }
-
+      this.loaded = true;
+      done?.();
+      if (notifications === null) return;
       this.loadError = false;
 
       const idToName = new Map<string, string>();
       [...myPets, ...petsInCare].forEach(p => idToName.set(p.id, p.name));
+      this.pets = [...idToName.entries()].map(([id, name]) => ({ id, name }));
 
       const mapped = notifications
         .filter(n => !isNoiseNotification(n))
-        .map(n => this.toAppNotification(n, idToName));
+        .map(n => this.toView(n, idToName));
 
       const { deduped, redundantIds } = dedupeByContent(mapped);
-      const invitationCards = invitations.map(i => this.invitationToAppNotification(i, idToName));
+      const invitationCards = invitations.map(i => this.invitationToView(i, idToName));
       this.notifications = [...invitationCards, ...deduped];
       invitations.forEach(i => this.enrichInvitation(i));
       this.visibleCount = this.pageSize;
 
-      // El backend a veces mete varias copias exactas de la misma
-      // notificación para un mismo evento (mismo type/título/mensaje). Ya se
-      // ocultaron aquí; las que estaban sin leer se marcan leídas solas para
-      // que no sigan inflando el contador del Home (las que ya estaban leídas
-      // no hace falta volver a tocarlas).
-      const unreadRedundantIds = redundantIds.filter(id => {
-        const original = mapped.find(n => n.id === id);
-        return original && !original.isRead;
-      });
-      if (unreadRedundantIds.length > 0) {
-        this.notificationService.markManyAsRead(unreadRedundantIds).subscribe({
-          error: (err) => console.error('❌ No se pudieron limpiar notificaciones duplicadas:', err)
+      // Las copias exactas que estaban sin leer se marcan leídas para que no inflen el contador del Home.
+      const unreadRedundantIds = redundantIds.filter(id => mapped.find(n => n.id === id && !n.isRead));
+      // El backend crea una notificación por cada inicio de sesión: no se muestran y tampoco deben contar.
+      const noiseUnread = notifications.filter(n => !n.read && isNoiseNotification(n)).map(n => n.id);
+      const toClear = [...unreadRedundantIds, ...noiseUnread];
+      if (toClear.length) {
+        this.notificationService.markManyAsRead(toClear).subscribe({
+          error: (err) => console.error('❌ No se pudieron limpiar notificaciones repetidas:', err)
         });
       }
     });
   }
 
-  private toAppNotification(n: AppNotificationDto, idToName: Map<string, string>): AppNotification {
+  private toView(n: AppNotificationDto, idToName: Map<string, string>): NotifView {
     const { title, message } = humanizeNotification(n, idToName);
-
     return {
       id: n.id,
       type: n.type,
@@ -129,14 +127,11 @@ export class NotificationsPage implements OnInit {
       message,
       date: new Date(n.sendAt || n.createdAt),
       isRead: n.read,
-      hidden: false
-      // No seteamos "actions: 'invitation'" porque el backend no manda el id
-      // de la invitación dentro de la notificación, así que no hay forma
-      // segura de aceptar/rechazar directamente desde aquí todavía.
+      kind: notificationKind({ type: n.type, title: n.title, message: n.message }, [...idToName.entries()].map(([id, name]) => ({ id, name }))),
     };
   }
 
-  private invitationToAppNotification(i: PetInvitation, idToName: Map<string, string>): AppNotification {
+  private invitationToView(i: PetInvitation, idToName: Map<string, string>): NotifView {
     const petName = i.petName || idToName.get(i.petId);
     return {
       // Se guarda el token (no el id): es lo que piden accept/reject.
@@ -145,26 +140,24 @@ export class NotificationsPage implements OnInit {
       ...this.invitationTexts(petName, i.ownerName, i.accessRole),
       date: i.createdAt ? new Date(i.createdAt) : new Date(),
       isRead: false,
-      hidden: false,
       actions: 'invitation',
       petImageUrl: i.petImageUrl ?? null,
       senderName: i.ownerName,
-      senderAvatarUrl: i.ownerAvatarUrl ?? null
+      senderAvatarUrl: i.ownerAvatarUrl ?? null,
+      kind: notificationKind({ type: 'PET_INVITATION', title: '', message: '' }),
     };
   }
 
   private invitationTexts(petName: string | undefined, senderName: string | undefined, role: string) {
-    const roleText = role === 'EDITOR' ? 'editor' : 'solo vista';
+    const roleText = role === 'EDITOR' ? 'puede registrar datos' : 'solo puede ver';
     const who = senderName || 'Alguien';
     return {
-      title: petName ? `Invitación para cuidar a ${petName}` : 'Invitación para cuidar una mascota',
-      message: `${who} te invitó a cuidar a ${petName || 'su mascota'} con permiso de ${roleText}.`
+      title: petName ? `Te invitaron a cuidar a ${petName}` : 'Te invitaron a cuidar una mascota',
+      message: `${who} te invitó a cuidar a ${petName || 'su mascota'}: ${roleText}.`
     };
   }
 
-  // Completa la tarjeta con lo que la invitación no trae: nombre y foto de
-  // la mascota (GET /pets/{id}) y nombre y foto de quien invita (perfil del
-  // dueño). Si el backend ya lo manda en la invitación, no se pide nada.
+  // Completa la tarjeta con lo que la invitación no trae: nombre y foto de la mascota y de quien invita.
   private enrichInvitation(i: PetInvitation) {
     const needPet = !i.petName || !i.petImageUrl || !i.ownerId;
     const pet$ = needPet
@@ -176,7 +169,7 @@ export class NotificationsPage implements OnInit {
         const ownerId = i.ownerId || pet?.ownerId || '';
         const owner$ = i.ownerName
           ? of({ id: ownerId, username: i.ownerName, avatarUrl: i.ownerAvatarUrl ?? null })
-          : this.profileService.getUserById(ownerId);
+          : this.profileService.getUserById(ownerId).pipe(catchError(() => of(null)));
         return owner$.pipe(map(owner => ({ pet, owner })));
       })
     ).subscribe(({ pet, owner }) => {
@@ -193,131 +186,116 @@ export class NotificationsPage implements OnInit {
     });
   }
 
-  private isInvitation(id: string): boolean {
-    return id.startsWith(INVITATION_PREFIX);
+  isInvitation(n: { id: string }): boolean {
+    return n.id.startsWith(INVITATION_PREFIX);
   }
 
-  private get filteredNotifications(): AppNotification[] {
-    const list = this.showHidden
-      ? this.notifications
-      : this.notifications.filter(n => !n.hidden);
+  // ---------- Lo que se pinta ----------
 
-    // Más recientes primero.
-    return list.sort((a, b) => b.date.getTime() - a.date.getTime());
+  get invitations(): NotifView[] {
+    return this.notifications.filter(n => this.isInvitation(n));
   }
 
-  get visibleNotifications(): AppNotification[] {
-    return this.filteredNotifications.slice(0, this.visibleCount);
+  private get list(): NotifView[] {
+    return this.notifications
+      .filter(n => !this.isInvitation(n))
+      .filter(n => this.filter === 'all' || !n.isRead)
+      .sort((a, b) => b.date.getTime() - a.date.getTime());
+  }
+
+  get sections(): DaySection<NotifView>[] {
+    return groupByDay(this.list.slice(0, this.visibleCount));
   }
 
   get hasMore(): boolean {
-    return this.filteredNotifications.length > this.visibleCount;
+    return this.list.length > this.visibleCount;
+  }
+
+  get unreadCount(): number {
+    return this.notifications.filter(n => !n.isRead && !this.isInvitation(n)).length;
+  }
+
+  get isEmpty(): boolean {
+    return !this.invitations.length && !this.list.length;
+  }
+
+  timeOf(n: NotifView): string {
+    return relativeTime(n.date);
+  }
+
+  setFilter(f: 'all' | 'unread') {
+    this.filter = f;
+    this.visibleCount = this.pageSize;
   }
 
   loadMore() {
     this.visibleCount += this.pageSize;
   }
 
-  get unreadCount(): number {
-    return this.notifications.filter(n => !n.isRead).length;
+  trackById(_: number, n: NotifView) { return n.id; }
+
+  // ---------- Acciones ----------
+
+  /** Tocar: se marca leída y, si tiene a dónde ir (vacunas, citas, calendario…), se abre. */
+  open(n: NotifView) {
+    this.markRead(n);
+    const t = n.kind.target;
+    if (t) this.router.navigate(t.route, t.queryParams ? { queryParams: t.queryParams } : {});
   }
 
-  toggleHidden() {
-    this.showHidden = !this.showHidden;
-    this.visibleCount = this.pageSize;
+  markRead(n: NotifView) {
+    if (n.isRead || this.isInvitation(n)) return;
+    this.setRead([n.id], true);
+    this.notificationService.markAsRead(n.id).subscribe({
+      error: (err) => {
+        console.error('❌ Error marcando notificación como leída:', err);
+        this.setRead([n.id], false);
+      }
+    });
   }
 
   markAllAsRead() {
-    // Las invitaciones no son notificaciones del backend: siguen sin leer
-    // hasta que se acepten o rechacen.
-    const unread = this.notifications.filter(n => !n.isRead && !this.isInvitation(n.id));
-    if (unread.length === 0) return;
-
-    // Optimista: se ve el cambio de inmediato en la UI.
-    this.notifications = this.notifications.map(n =>
-      this.isInvitation(n.id) ? n : { ...n, isRead: true }
-    );
-
-    this.notificationService.markManyAsRead(unread.map(n => n.id)).subscribe({
+    const unread = this.notifications.filter(n => !n.isRead && !this.isInvitation(n)).map(n => n.id);
+    if (!unread.length) return;
+    this.setRead(unread, true);
+    this.notificationService.markManyAsRead(unread).subscribe({
       next: (results) => {
-        const failedIds = new Set(results.filter(r => !r.ok).map(r => r.id));
-        if (failedIds.size === 0) return;
-
-        console.error(`❌ No se pudieron marcar como leídas ${failedIds.size} notificaciones, se revierten esas:`, [...failedIds]);
-        // Solo revertimos las que de verdad fallaron; las demás quedan leídas.
-        this.notifications = this.notifications.map(n =>
-          failedIds.has(n.id) ? { ...n, isRead: false } : n
-        );
+        const failed = results.filter(r => !r.ok).map(r => r.id);
+        if (failed.length) {
+          console.error(`❌ No se pudieron marcar ${failed.length} notificaciones, se revierten esas:`, failed);
+          this.setRead(failed, false);
+        }
       },
       error: (err) => console.error('❌ Error marcando todas como leídas:', err)
     });
   }
 
-  onAccepted(id: string) {
-    this.respondInvitation(id, true);
+  private setRead(ids: string[], read: boolean) {
+    const set = new Set(ids);
+    this.notifications = this.notifications.map(n => set.has(n.id) ? { ...n, isRead: read } : n);
   }
 
-  onRejected(id: string) {
-    this.respondInvitation(id, false);
-  }
-
-  private respondInvitation(id: string, accept: boolean) {
-    if (!this.isInvitation(id)) {
-      this.notifications = this.notifications.filter(n => n.id !== id);
-      return;
-    }
-
-    const invitationToken = id.slice(INVITATION_PREFIX.length);
+  respondInvitation(n: NotifView, accept: boolean) {
+    if (!this.isInvitation(n) || this.busyInvitation) return;
+    const token = n.id.slice(INVITATION_PREFIX.length);
+    this.busyInvitation = n.id;
     const request$ = accept
-      ? this.sharedProfileService.acceptInvitation(invitationToken)
-      : this.sharedProfileService.rejectInvitation(invitationToken);
+      ? this.sharedProfileService.acceptInvitation(token)
+      : this.sharedProfileService.rejectInvitation(token);
 
     request$.subscribe({
       next: () => {
-        this.notifications = this.notifications.filter(n => n.id !== id);
+        this.busyInvitation = null;
+        this.notifications = this.notifications.filter(x => x.id !== n.id);
         this.notificationService.refreshUnreadCount();
+        if (accept) this.router.navigate(['/shared-profiles']);
       },
       error: (err) => {
+        this.busyInvitation = null;
         console.error(`❌ Error ${accept ? 'aceptando' : 'rechazando'} invitación:`, err);
-        alert(`No se pudo ${accept ? 'aceptar' : 'rechazar'} la invitación.`);
+        alert(`No se pudo ${accept ? 'aceptar' : 'rechazar'} la invitación. Intenta de nuevo.`);
       }
     });
-  }
-
-  onMarkRead(id: string) {
-    const notif = this.notifications.find(n => n.id === id);
-    if (!notif || notif.isRead || this.isInvitation(id)) return;
-
-    this.notifications = this.notifications.map(n =>
-      n.id === id ? { ...n, isRead: true } : n
-    );
-
-    this.notificationService.markAsRead(id).subscribe({
-      error: (err) => {
-        console.error('❌ Error marcando notificación como leída:', err);
-        // revertimos si el backend no pudo marcarla
-        this.notifications = this.notifications.map(n =>
-          n.id === id ? { ...n, isRead: false } : n
-        );
-      }
-    });
-  }
-
-  // Ocultar / Eliminar / Completada todavía no tienen endpoint en el backend
-  // de notificaciones, así que por ahora solo actualizan el estado local
-  // (se resetea al recargar la vista).
-  onHidden(id: string) {
-    this.notifications = this.notifications.map(n =>
-      n.id === id ? { ...n, hidden: true } : n
-    );
-  }
-
-  onDeleted(id: string) {
-    this.notifications = this.notifications.filter(n => n.id !== id);
-  }
-
-  onCompleted(id: string) {
-    this.notifications = this.notifications.filter(n => n.id !== id);
   }
 
   goBack() {

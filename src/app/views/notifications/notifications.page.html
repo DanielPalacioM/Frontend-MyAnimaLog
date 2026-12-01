@@ -1,55 +1,94 @@
-<ion-content [fullscreen]="true">
-  <div class="notif-container">
+<ion-content [fullscreen]="true" class="notif-content">
+  <ion-refresher slot="fixed" (ionRefresh)="refresh($event)">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
 
-    <div class="notif-header">
-      <button class="back-btn" (click)="goBack()">
-        <ion-icon name="arrow-back-outline"></ion-icon>
+  <div class="wrap">
+    <header class="head">
+      <button type="button" class="back" (click)="goBack()" aria-label="Volver">
+        <ion-icon name="arrow-back"></ion-icon>
       </button>
-      <h1 class="notif-title">Notificaciones</h1>
-      <div class="header-actions">
-        <button class="mark-all-btn" (click)="markAllAsRead()">Mark all as read</button>
-        <button class="hide-btn" (click)="toggleHidden()">
-          {{ showHidden ? 'Ocultas' : 'Hide' }}
-        </button>
+      <div class="head-txt">
+        <h1>Notificaciones</h1>
+        <p>{{ unreadCount ? (unreadCount === 1 ? '1 sin leer' : unreadCount + ' sin leer') : 'Estás al día' }}</p>
       </div>
+      <button type="button" class="mark-all" *ngIf="unreadCount" (click)="markAllAsRead()">
+        <ion-icon name="checkmark-done-outline"></ion-icon>Marcar leídas
+      </button>
+    </header>
+
+    <div class="filters" role="tablist">
+      <button type="button" role="tab" [class.on]="filter === 'all'" [attr.aria-selected]="filter === 'all'" (click)="setFilter('all')">Todas</button>
+      <button type="button" role="tab" [class.on]="filter === 'unread'" [attr.aria-selected]="filter === 'unread'" (click)="setFilter('unread')">
+        Sin leer <span class="count" *ngIf="unreadCount">{{ unreadCount > 99 ? '99+' : unreadCount }}</span>
+      </button>
     </div>
 
-    <div class="notif-list">
-      <div class="empty-state" *ngIf="loading">
-        <ion-spinner name="crescent"></ion-spinner>
-        <p>Cargando notificaciones...</p>
-      </div>
+    <div class="error" *ngIf="loadError && loaded">
+      <ion-icon name="cloud-offline-outline"></ion-icon>
+      No se pudo actualizar. Desliza hacia abajo para intentar de nuevo.
+    </div>
 
-      <div class="load-error-banner" *ngIf="!loading && loadError">
-        No se pudo actualizar la lista, se está mostrando la última que se cargó bien.
-      </div>
+    <!-- Cargando -->
+    <div class="skeleton" *ngIf="loading">
+      <div class="sk" *ngFor="let i of [1,2,3,4]"><span class="sk-ic"></span><span class="sk-lines"><i></i><i></i></span></div>
+    </div>
 
-      <ng-container *ngIf="!loading">
-        <ng-container *ngIf="visibleNotifications.length > 0; else emptyState">
-          <app-notification-card
-            *ngFor="let notif of visibleNotifications"
-            [notification]="notif"
-            (accepted)="onAccepted($event)"
-            (rejected)="onRejected($event)"
-            (markRead)="onMarkRead($event)"
-            (hidden)="onHidden($event)"
-            (deleted)="onDeleted($event)"
-            (completed)="onCompleted($event)">
-          </app-notification-card>
-        </ng-container>
-
-        <ng-template #emptyState>
-          <div class="empty-state">
-            <ion-icon name="notifications-off-outline"></ion-icon>
-            <p>No tienes notificaciones</p>
+    <ng-container *ngIf="!loading">
+      <!-- Invitaciones pendientes -->
+      <section class="group" *ngIf="invitations.length">
+        <h2>Invitaciones</h2>
+        <article class="invite" *ngFor="let n of invitations; trackBy: trackById">
+          <div class="inv-top">
+            <div class="inv-pet">
+              <img *ngIf="n.petImageUrl" [src]="n.petImageUrl" alt="" />
+              <span *ngIf="!n.petImageUrl">🐾</span>
+            </div>
+            <div class="inv-txt">
+              <p class="t">{{ n.title }}</p>
+              <p class="m">{{ n.message }}</p>
+              <span class="when">{{ timeOf(n) }}</span>
+            </div>
           </div>
-        </ng-template>
+          <div class="inv-actions">
+            <button type="button" class="btn-ghost" [disabled]="busyInvitation === n.id" (click)="respondInvitation(n, false)">Rechazar</button>
+            <button type="button" class="btn-primary" [disabled]="busyInvitation === n.id" (click)="respondInvitation(n, true)">
+              {{ busyInvitation === n.id ? 'Un momento…' : 'Aceptar' }}
+            </button>
+          </div>
+        </article>
+      </section>
 
-        <button class="load-more-btn" *ngIf="hasMore" (click)="loadMore()">
-          Ver más notificaciones
-        </button>
-      </ng-container>
-    </div>
+      <!-- Notificaciones por día -->
+      <section class="group" *ngFor="let s of sections">
+        <h2>{{ s.label }}</h2>
+        <div class="card">
+          <button type="button" class="item" *ngFor="let n of s.items; trackBy: trackById"
+            [class.unread]="!n.isRead" (click)="open(n)"
+            [attr.aria-label]="(n.isRead ? '' : 'Sin leer. ') + n.title + '. ' + n.message">
+            <span class="ic" [ngClass]="'tone-' + n.kind.tone"><ion-icon [name]="n.kind.icon"></ion-icon></span>
+            <span class="txt">
+              <span class="row1">
+                <b>{{ n.title }}</b>
+                <small>{{ timeOf(n) }}</small>
+              </span>
+              <span class="m">{{ n.message }}</span>
+              <span class="go" *ngIf="n.kind.target">{{ n.kind.target.label }} <ion-icon name="chevron-forward"></ion-icon></span>
+            </span>
+            <span class="dot" *ngIf="!n.isRead" aria-hidden="true"></span>
+          </button>
+        </div>
+      </section>
 
+      <button type="button" class="more" *ngIf="hasMore" (click)="loadMore()">Ver más</button>
+
+      <!-- Vacío -->
+      <div class="empty" *ngIf="isEmpty && loaded">
+        <app-mascot class="empty-dog" pose="sleep"></app-mascot>
+        <h3>{{ filter === 'unread' ? 'No tienes nada sin leer' : 'Todavía no tienes notificaciones' }}</h3>
+        <p>Aquí te avisamos de vacunas por vencer, citas con tu veterinaria, recordatorios del calendario e invitaciones para cuidar mascotas.</p>
+        <button type="button" class="btn-link" *ngIf="filter === 'unread'" (click)="setFilter('all')">Ver todas</button>
+      </div>
+    </ng-container>
   </div>
 </ion-content>

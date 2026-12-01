@@ -25,6 +25,48 @@
 
         <p class="notice" *ngIf="notice" role="status">{{ notice }}</p>
 
+        <!-- Peso -->
+        <section class="block" data-section="weight">
+          <div class="block-head">
+            <h2>Peso</h2>
+            <button class="link-btn" *ngIf="canEdit && weights?.length" (click)="openWeight()">+ Registrar</button>
+          </div>
+
+          <p class="error-box" *ngIf="weightsFailed" role="alert">{{ weightsFailedText }}<button (click)="loadWeights()">Reintentar</button></p>
+
+          <ng-container *ngIf="weights">
+            <ng-container *ngIf="weights.length; else noWeight">
+              <div class="w-now">
+                <p class="big-value">{{ wLabel(weights[0].kg) }}</p>
+                <span class="w-trend" *ngIf="trend" [ngClass]="'dir-' + trend.dir">
+                  <ion-icon [name]="trend.dir === 'up' ? 'trending-up' : trend.dir === 'down' ? 'trending-down' : 'remove'"></ion-icon>{{ trend.text }}
+                </span>
+              </div>
+              <p class="block-note">
+                <ion-icon [name]="weights[0].source === 'CLINIC' ? 'shield-checkmark' : 'person-outline'"></ion-icon>
+                {{ weights[0].source === 'CLINIC' ? 'Pesado en la clínica' : 'Registrado por ti' }} · {{ date(weights[0].date) }}
+              </p>
+
+              <div class="w-chart" *ngIf="chart.length > 1" aria-hidden="true">
+                <span *ngFor="let b of chart" class="bar" [style.height.%]="b.h" [title]="b.label"></span>
+              </div>
+
+              <div class="past" *ngIf="weights.length > 1">
+                <p class="past-title">Historial</p>
+                <div class="past-row" *ngFor="let w of weights.slice(1, showAllWeights ? weights.length : 5)">
+                  <span>{{ date(w.date) }}<small class="muted" *ngIf="w.source === 'CLINIC'"> · clínica</small></span>
+                  <strong>{{ wLabel(w.kg) }}</strong>
+                </div>
+                <button class="link-btn" *ngIf="weights.length > 5 && !showAllWeights" (click)="showAllWeights = true">Ver todo ({{ weights.length }})</button>
+              </div>
+            </ng-container>
+            <ng-template #noWeight>
+              <p class="block-note">Todavía no hay pesos registrados. Llevar el peso ayuda a la clínica a calcular dosis y a notar cambios a tiempo.</p>
+              <button class="btn btn-primary small" *ngIf="canEdit" (click)="openWeight()"><ion-icon name="add"></ion-icon>Registrar peso</button>
+            </ng-template>
+          </ng-container>
+        </section>
+
         <!-- Esterilización -->
         <section class="block" data-section="neutered">
           <div class="block-head">
@@ -116,6 +158,29 @@
     <div class="sheet-actions">
       <button class="btn btn-primary" [disabled]="nSaving" (click)="saveNeutered()">{{ nSaving ? 'Guardando...' : 'Guardar' }}</button>
       <button class="btn btn-outline" (click)="closeNeutered()">Cancelar</button>
+    </div>
+  </app-bottom-sheet>
+
+  <!-- Hoja: registrar peso -->
+  <app-bottom-sheet [isOpen]="weightOpen" title="Registrar peso" (closed)="closeWeight()">
+    <div class="sheet-scroll">
+      <div class="field">
+        <label class="field-label" for="w-kg">Peso en kilogramos</label>
+        <input id="w-kg" class="field-input" [class.invalid]="!!wError" type="text" inputmode="decimal" placeholder="Ej. 12,5" maxlength="7" [(ngModel)]="wValue" autocomplete="off" />
+      </div>
+      <div class="field">
+        <span class="field-label">Fecha</span>
+        <app-date-picker-field placeholder="Fecha" [value]="wDate" [max]="today" (valueChange)="wDate = $event"></app-date-picker-field>
+      </div>
+      <div class="field">
+        <label class="field-label" for="w-note">Nota <small>(opcional)</small></label>
+        <input id="w-note" class="field-input" type="text" placeholder="Ej. Pesado en casa, después de comer" maxlength="120" [(ngModel)]="wNote" autocomplete="off" />
+      </div>
+      <p class="field-error" *ngIf="wError" role="alert">{{ wError }}</p>
+    </div>
+    <div class="sheet-actions">
+      <button class="btn btn-primary" [disabled]="wSaving" (click)="saveWeight()">{{ wSaving ? 'Guardando...' : 'Guardar peso' }}</button>
+      <button class="btn btn-outline" (click)="closeWeight()">Cancelar</button>
     </div>
   </app-bottom-sheet>
 

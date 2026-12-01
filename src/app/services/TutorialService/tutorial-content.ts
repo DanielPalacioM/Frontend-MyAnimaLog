@@ -19,7 +19,7 @@ export const TUTORIAL_STEPS: Record<TutorialKey, TutorialStep[]> = {
     {
       target: 'home-menu',
       title: 'Menú',
-      text: 'Toca las tres líneas para abrir el menú: ahí están las notificaciones (un punto rojo avisa que tienes nuevas), quitar anuncios y volver a ver este tutorial.',
+      text: 'Toca las tres líneas para abrir el menú: ahí están las notificaciones (un punto rojo avisa que tienes nuevas), tus citas, tus veterinarias, el asistente de IA, tu perfil y este tutorial.',
     },
     {
       title: 'Asistente con IA',

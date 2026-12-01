@@ -1,6 +1,7 @@
 import { NgModule } from '@angular/core';
 import { PreloadAllModules, RouterModule, Routes } from '@angular/router';
 import { sharedProfilesIntroGuard } from './guards/shared-profiles-intro.guard';
+import { claimGuard } from './guards/vet-link.guard';
 
 const routes: Routes = [
   {
@@ -132,6 +133,12 @@ const routes: Routes = [
   {
     path: 'calendar',
     loadChildren: () => import('./views/calendar/calendar.module').then( m => m.CalendarPageModule)
+  },
+  {
+    // Enlace/QR que la clínica le da al dueño para reclamar la mascota que registró sin app.
+    path: 'claim/:token',
+    canActivate: [claimGuard],
+    loadChildren: () => import('./views/claim/claim.module').then( m => m.ClaimPageModule)
   },
   {
     path: 'maps',

@@ -633,7 +633,6 @@ export class HomePage implements OnInit, AfterViewInit, OnDestroy {
   closeMenu() { this.menuOpen = false; }
   menuGo(route: string) { this.menuOpen = false; this.navigate(route); }
   menuTutorial() { this.menuOpen = false; this.openTutorialMenu(); }
-  onAdsTap() { this.menuOpen = false; this.showToast('Quitar anuncios estará disponible pronto.'); }
   onAsociationVet() { this.router.navigate(['/vet']); }
   onFindVet() { this.router.navigate(['/maps']); }
   goToProfile() { this.router.navigate(['/profile']); }

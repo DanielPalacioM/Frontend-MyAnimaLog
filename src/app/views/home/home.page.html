@@ -27,7 +27,7 @@
       <!-- Botón de la IA anclado (solo si se sacó del modo seguimiento) -->
       <app-ai-dock></app-ai-dock>
 
-      <!-- Menú de tres líneas: notificaciones, quitar anuncios y tutorial -->
+      <!-- Menú de tres líneas: notificaciones, accesos (citas, veterinarias, IA, perfil) y tutorial -->
       <div class="header-menu">
         <button type="button" class="menu-btn" data-tour="home-menu" (click)="toggleMenu()" [attr.aria-expanded]="menuOpen" aria-label="Menú">
           <ion-icon name="menu-outline"></ion-icon>
@@ -41,9 +41,21 @@
             <span>Notificaciones</span>
             <span class="notif-badge" *ngIf="unreadNotificationsCount > 0">{{ unreadNotificationsCount > 9 ? '9+' : unreadNotificationsCount }}</span>
           </button>
-          <button type="button" class="menu-item" role="menuitem" (click)="onAdsTap()">
-            <img src="assets/images/Home_icons/AD blocker icon.png" alt="" />
-            <span>Quitar anuncios</span>
+          <button type="button" class="menu-item" role="menuitem" (click)="menuGo('/vet/appointments')">
+            <ion-icon name="calendar-outline" class="menu-ico"></ion-icon>
+            <span>Mis citas</span>
+          </button>
+          <button type="button" class="menu-item" role="menuitem" (click)="menuGo('/vet')">
+            <ion-icon name="business-outline" class="menu-ico"></ion-icon>
+            <span>Mis veterinarias</span>
+          </button>
+          <button type="button" class="menu-item" role="menuitem" (click)="menuGo('/ia')">
+            <ion-icon name="chatbubbles-outline" class="menu-ico"></ion-icon>
+            <span>Asistente IA</span>
+          </button>
+          <button type="button" class="menu-item" role="menuitem" (click)="menuGo('/profile')">
+            <ion-icon name="person-circle-outline" class="menu-ico"></ion-icon>
+            <span>Mi perfil</span>
           </button>
           <button type="button" class="menu-item" role="menuitem" (click)="menuTutorial()">
             <ion-icon name="videocam-outline" class="menu-ico"></ion-icon>

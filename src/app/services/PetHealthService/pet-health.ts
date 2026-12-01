@@ -19,8 +19,12 @@ import {
   NeuteredStatus,
   NewAllergy,
   NewDeworming,
+  NewWeight,
+  WeightRecord,
 } from 'src/app/models/pet-health.model';
 import {
+  normalizeWeight,
+  normalizeWeights,
   normalizeAllergies,
   normalizeAllergy,
   normalizeDewormingEntry,
@@ -142,6 +146,28 @@ export class PetHealthService {
   /** "Sin alergias conocidas" o volver a "Sin preguntar". 409 `ACTIVE_ALLERGIES_EXIST` si todavía tiene alergias vigentes. */
   setAllergyStatus(petId: string, allergyStatus: Extract<AllergyStatus, 'NONE_KNOWN' | 'UNKNOWN'>): Observable<unknown> {
     return this.http.put<unknown>(`${this.baseUrl}/pets/${petId}/clinical-profile`, { allergyStatus }).pipe(this.mapError());
+  }
+
+  // ---------- Peso ----------
+
+  /** Historial de peso (más reciente primero). Lo registran el dueño, los cuidadores EDITOR y la clínica. */
+  getWeights(petId: string): Observable<WeightRecord[]> {
+    const params = new HttpParams().set('petId', petId);
+    return this.http.get<unknown>(`${this.baseUrl}/weight`, { params }).pipe(map(r => normalizeWeights(r)), this.mapError());
+  }
+
+  addWeight(body: NewWeight): Observable<WeightRecord> {
+    return this.http.post<any>(`${this.baseUrl}/weight`, body).pipe(
+      map(r => normalizeWeight((r && typeof r === 'object' ? r.data ?? r : {}) as Record<string, any>)),
+      this.mapError()
+    );
+  }
+
+  /** Corrige un peso: no se borra, queda una nueva versión con el motivo. */
+  correctWeight(id: string, weight: number, reason: string, note?: string): Observable<unknown> {
+    return this.http
+      .post<unknown>(`${this.baseUrl}/weight/${id}/corrections`, { reason, weight, ...(note ? { note } : {}) })
+      .pipe(this.mapError());
   }
 
   // ---------- Esterilización ----------

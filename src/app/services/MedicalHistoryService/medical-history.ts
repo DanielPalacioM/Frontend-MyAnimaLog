@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable } from 'rxjs';
-import { map } from 'rxjs/operators';
+import { Observable, of, throwError } from 'rxjs';
+import { catchError, map } from 'rxjs/operators';
 import { environment } from 'src/environments/environment';
 import { Visit, Treatment, Medication, LabResult, Surgery } from 'src/app/models/medical-history.model';
 
@@ -109,14 +109,19 @@ updateTreatment(id: string, treatment: Partial<Treatment>, reason: string): Obse
       }
     }
   ).pipe(
-    map(response => Array.isArray(response) ? response : [response])
+    map(response => Array.isArray(response) ? response : response ? [response] : []),
+    // Medical responde 500 cuando la visita no tiene exámenes (verificado el 26 nov; reportado a backend):
+    // se trata como lista vacía para no romper el historial. Otros errores (403, red) sí se propagan.
+    catchError((err: any) => {
+      if (err?.status === 500) { console.warn('⚠️ /lab respondió 500 (visita sin exámenes):', visitId); return of([] as LabResult[]); }
+      return throwError(() => err);
+    })
   );
 }
 
-  updateLabResult(visitId: string, data: { result: string }): Observable<LabResult> {
-  return this.http.patch<LabResult>(`${this.baseUrl}/lab`, data, {
-    params: { visit_id: visitId }
-  });
+  /** Corrige un examen: el backend ya no acepta PATCH; queda una nueva versión con el motivo (obligatorio). */
+  correctLabResult(labId: string, data: Partial<Pick<LabResult, 'result' | 'notes'>> & Record<string, any>, reason: string): Observable<LabResult> {
+  return this.http.post<LabResult>(`${this.baseUrl}/lab/${labId}/corrections`, { ...data, reason });
 }
 
   // ============ CIRUGÍAS (surgery) ============

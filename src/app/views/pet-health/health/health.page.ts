@@ -10,6 +10,7 @@ import {
   HealthError,
   Neutered,
   NeuteredStatus,
+  WeightRecord,
 } from 'src/app/models/pet-health.model';
 import {
   ALLERGY_CATEGORIES,
@@ -25,6 +26,9 @@ import {
   neuteredLabel,
   neuteredOrigin,
   todayIso,
+  parseWeightInput,
+  weightLabel,
+  weightTrend,
 } from 'src/app/shared/utils/pet-health.util';
 
 type ChangeState = 'RESOLVED' | 'ENTERED_IN_ERROR';
@@ -77,6 +81,17 @@ export class HealthPage {
   form: { allergen: string; category: AllergyCategory; severity: AllergySeverity; reaction: string } = this.emptyForm();
   formError = '';
   saving = false;
+
+  // Peso
+  weights: WeightRecord[] | null = null;
+  weightsFailed: HealthError | null = null;
+  showAllWeights = false;
+  weightOpen = false;
+  wValue = '';
+  wDate = '';
+  wNote = '';
+  wError = '';
+  wSaving = false;
 
   // Cambiar el estado de una alergia (hoja inferior)
   changing: { allergy: Allergy; state: ChangeState } | null = null;
@@ -133,6 +148,62 @@ export class HealthPage {
     this.health.getAllergies(this.petId).subscribe({
       next: (o) => { this.allergies = o; this.allergiesFailed = null; },
       error: (e: HealthError) => { console.error('❌ Alergias:', e); this.allergiesFailed = e; }
+    });
+    this.loadWeights();
+  }
+
+  loadWeights(): void {
+    this.health.getWeights(this.petId).subscribe({
+      next: (w) => { this.weights = w; this.weightsFailed = null; },
+      error: (e: HealthError) => { console.error('❌ Peso:', e); this.weightsFailed = e; }
+    });
+  }
+
+  // ---------------------------------------------------------------- Peso
+
+  get trend() { return this.weights ? weightTrend(this.weights) : null; }
+  get weightsFailedText(): string { return this.weightsFailed ? healthErrorText(this.weightsFailed) : ''; }
+
+  /** Barras de los últimos 8 pesos (el más antiguo a la izquierda), escaladas entre el mínimo y el máximo. */
+  get chart(): { h: number; label: string }[] {
+    const last = (this.weights ?? []).slice(0, 8).reverse();
+    if (last.length < 2) return [];
+    const min = Math.min(...last.map(w => w.kg));
+    const max = Math.max(...last.map(w => w.kg));
+    return last.map(w => ({
+      h: max === min ? 60 : 25 + ((w.kg - min) / (max - min)) * 75,
+      label: `${this.date(w.date)}: ${weightLabel(w.kg)}`,
+    }));
+  }
+
+  wLabel(kg: number): string { return weightLabel(kg); }
+
+  openWeight(): void {
+    this.wValue = '';
+    this.wDate = this.today;
+    this.wNote = '';
+    this.wError = '';
+    this.weightOpen = true;
+  }
+
+  closeWeight(): void { this.weightOpen = false; }
+
+  saveWeight(): void {
+    if (this.wSaving) return;
+    const parsed = parseWeightInput(this.wValue);
+    if (typeof parsed === 'string') { this.wError = parsed; return; }
+    const date = isoDate(this.wDate) || this.today;
+    if (date > this.today) { this.wError = 'La fecha no puede ser futura.'; return; }
+    this.wSaving = true;
+    this.wError = '';
+    this.health.addWeight({ petId: this.petId, weight: parsed, unit: 'kg', date, note: this.wNote.trim() || undefined }).subscribe({
+      next: () => {
+        this.wSaving = false;
+        this.weightOpen = false;
+        this.notice = `Listo: ${this.pet?.name || 'tu mascota'} pesa ${weightLabel(parsed)}.`;
+        this.loadWeights();
+      },
+      error: (e: HealthError) => { this.wSaving = false; this.wError = healthErrorText(e); }
     });
   }
 

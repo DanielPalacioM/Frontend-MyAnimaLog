@@ -14,6 +14,8 @@
     "src/**/home-today*.spec.ts",
     "src/**/user-identity*.spec.ts",
     "src/**/mascot*.spec.ts",
+    "src/**/notification-view*.spec.ts",
+    "src/**/claim*.spec.ts",
     "src/app/app.component.spec.ts",
     "src/**/*.d.ts"
   ]

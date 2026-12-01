@@ -57,10 +57,23 @@ export class ProfileService {
     });
   }
 
+  /**
+   * El User service solo deja ver el perfil propio: con el de otro responde 403 "You can only access your own profile"
+   * (verificado el 30 nov). Tras el primer 403 no se vuelve a pedir el de nadie en esta sesión; el nombre de cada
+   * persona ya llega en el acceso compartido (`/pets/{id}/access`) y la foto queda la de por defecto.
+   * Se apaga solo cuando backend publique un endpoint de datos públicos (nombre y foto).
+   */
+  static othersBlocked = false;
+
   // GET /user/profile/{userId} de OTRO usuario -> nombre y foto.
   // Si falla (o el backend no deja verlo) devuelve null en vez de romper.
   getUserById(userId: string): Observable<UserSummary | null> {
     if (!userId) return of(null);
+    if (userId === this.getUserId()) return this.getProfile().pipe(
+      map(p => ({ id: userId, username: p?.fullName || p?.username || '', avatarUrl: p?.profileImageUrl || p?.avatarUrl || null })),
+      catchError(() => of(null))
+    );
+    if (ProfileService.othersBlocked) return of(null);
     if (!this.userCache.has(userId)) {
       const req$ = this.http.get<any>(`${this.baseUrl}/user/profile/${userId}`, {
         headers: this.getAuthHeaders()
@@ -72,6 +85,11 @@ export class ProfileService {
           avatarUrl: p?.profileImageUrl || p?.avatarUrl || null
         })),
         catchError(err => {
+          if (err?.status === 403) {
+            // No es un error de la app: el backend no deja ver perfiles ajenos. Se deja de intentar.
+            ProfileService.othersBlocked = true;
+            return of(null);
+          }
           console.error(`❌ No se pudo cargar el perfil del usuario ${userId}:`, err);
           this.userCache.delete(userId);
           return of(null);

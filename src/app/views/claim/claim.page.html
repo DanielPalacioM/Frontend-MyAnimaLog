@@ -1,0 +1,71 @@
+<ion-content [fullscreen]="true" class="claim-content">
+  <div class="wrap">
+
+    <!-- Cargando la vista previa -->
+    <div class="center" *ngIf="step === 'loading'" role="status" aria-live="polite">
+      <app-mascot class="dog" pose="think"></app-mascot>
+      <p class="muted">Buscando a tu mascota…</p>
+    </div>
+
+    <!-- Enlace inválido, vencido o ya usado (un solo mensaje: el backend no los distingue) -->
+    <div class="center" *ngIf="step === 'invalid'" role="alert">
+      <app-mascot class="dog" pose="curious"></app-mascot>
+      <h1>{{ error?.title }}</h1>
+      <p class="lead">{{ error?.detail }}</p>
+      <button type="button" class="btn-primary" (click)="goHome()">Ir al inicio</button>
+    </div>
+
+    <!-- Vista previa y aceptar -->
+    <ng-container *ngIf="step === 'ready' && preview">
+      <header class="hero">
+        <span class="badge">Tu mascota te espera</span>
+        <div class="pet-av" aria-hidden="true">🐾</div>
+        <h1>{{ petName }}</h1>
+        <p class="sub" *ngIf="preview.species">{{ preview.species }}</p>
+        <p class="clinic" *ngIf="preview.veterinaryName">Registrada por <strong>{{ preview.veterinaryName }}</strong></p>
+        <p class="clinic" *ngIf="!preview.veterinaryName">Registrada por tu veterinaria</p>
+      </header>
+
+      <section class="card">
+        <h2>Al reclamarla, {{ petName }} pasa a ser tuya</h2>
+        <ul>
+          <li><ion-icon name="checkmark-circle"></ion-icon>Aparece en tu cuenta y tú decides todo sobre ella.</li>
+          <li><ion-icon name="checkmark-circle"></ion-icon>La clínica la sigue viendo como paciente, para atenderla.</li>
+          <li><ion-icon name="checkmark-circle"></ion-icon>Puedes quitarle el acceso a la clínica cuando quieras.</li>
+        </ul>
+      </section>
+
+      <section class="card privacy">
+        <h2><ion-icon name="shield-checkmark-outline"></ion-icon>Tus datos personales</h2>
+        <p>
+          {{ preview.veterinaryName || 'La clínica' }} guardó tu nombre y un dato de contacto para atender a {{ petName }}.
+          Ese contacto se borra de nuestro sistema al reclamarla. La clínica conserva lo que ya tenía tuyo y la historia
+          clínica que ella registre, y puedes revocar su acceso en cualquier momento, según la Ley 1581 de 2012.
+        </p>
+        <label class="check">
+          <input type="checkbox" [(ngModel)]="agreed" />
+          <span>Entiendo y quiero reclamar a {{ petName }}</span>
+        </label>
+      </section>
+
+      <div class="alert" *ngIf="error" role="alert"><strong>{{ error.title }}</strong> {{ error.detail }}</div>
+
+      <button type="button" class="btn-primary" [disabled]="!canAccept" (click)="accept()">
+        {{ busy ? 'Reclamando…' : 'Reclamar a ' + petName }}
+      </button>
+      <button type="button" class="btn-link" [disabled]="busy" (click)="goHome()">Ahora no</button>
+    </ng-container>
+
+    <!-- ¡Listo! -->
+    <div class="center done" *ngIf="step === 'done' && result" role="status" aria-live="polite">
+      <app-mascot class="dog" pose="celebrate" [intro]="true"></app-mascot>
+      <h1>¡{{ result.petName || petName }} ya es tuya!</h1>
+      <p class="lead">Quedó en tu cuenta. Ahora puedes ver su historia, sus vacunas y pedir citas.</p>
+      <p class="note">{{ preview?.veterinaryName || 'La clínica' }} conserva el acceso para atenderla. Puedes revocarlo cuando quieras.</p>
+      <button type="button" class="btn-primary" (click)="goPet()">Ver a {{ result.petName || petName }}</button>
+      <button type="button" class="btn-outline" (click)="goClinics()">Ver qué clínicas tienen acceso</button>
+      <button type="button" class="btn-link" (click)="goHome()">Ir al inicio</button>
+    </div>
+
+  </div>
+</ion-content>

@@ -156,6 +156,18 @@ Figma: "Agregar mascota · Paso 1/2/3", "¡Listo!", "Mascota · Editar perfil" y
 - `PUT /user/{id}`: el username va siempre; nombre y teléfono solo si cambiaron (si se omiten no se tocan; con `""` se borran). `INVALID_PHONE` y los errores de campo se traducen en `shared/utils/user-identity.util.ts`.
 - Sirve para "registrar sin app": el dueño que la clínica registró crea su cuenta con los mismos datos. El walk-in del panel sigue apagado: `POST /patients/walk-in` aún no está en la colección de Veterinary (verificado el 26 nov).
 
+### Notificaciones, menú del Home y peso (30 nov)
+- **Notificaciones** (`views/notifications`): filtros Todas / Sin leer, grupos Hoy · Ayer · Esta semana · Antes, invitaciones arriba con Aceptar/Rechazar, y tocar una abre su destino (vacunas, citas, calendario, desparasitación…). La mascota se deduce por su nombre en el texto (el backend no manda `petId`). Lógica pura en `shared/utils/notification-view.util.ts`. El backend solo tiene listar, crear y marcar leída (sin borrar: 405). Los avisos de inicio de sesión se ocultan y se marcan leídos solos.
+- **Menú del Home:** "Quitar anuncios" se quitó (la app no tiene anuncios); ahora: Notificaciones, Mis citas, Mis veterinarias, Asistente IA, Mi perfil y Tutorial.
+- **Peso** en Salud y alertas (`/weight`, Medical): último peso, tendencia, barras y registrar. Laboratorio corrige con `/lab/{id}/corrections`; `GET /lab` con 500 (visita sin exámenes) se trata como lista vacía.
+
+### Reclamar una mascota que registró una clínica (1 dic, Fase 4B, `views/claim/`)
+Contrato real en `docs/WALKIN_PETS.md` y `docs/WALKIN_CONTRATO.md` (los de Descargas del 1 dic); **ya desplegado en el gateway** (verificado: `/pets/claims/*` responde `CLAIM_TOKEN_INVALID` y el walk-in del panel pide token de clínica).
+- **`/claim/:token`:** vista previa (`POST /pets/claims/preview`, mascota y clínica) → aviso de datos personales (Ley 1581) con casilla obligatoria → aceptar (`POST /pets/claims/accept`). El token va en el **cuerpo**, nunca en la URL de la API. Un solo mensaje para token inexistente, vencido o usado (`CLAIM_TOKEN_INVALID`): no se intenta adivinar el motivo. Al aceptar la clínica conserva el acceso y se avisa.
+- **Sin sesión:** `claimGuard` guarda el token en `localStorage` (`pendingClaimToken`), manda al login y `afterLoginUrl` vuelve a `/claim/:token` (tiene prioridad sobre el código de clínica pendiente). Sirve también tras registrarse y verificar el correo.
+- **Lógica pura** en `shared/utils/claim.util.ts`; servicio `ClaimService`. **Falta que backend ponga `CLAIM_BASE_URL` = `https://project-ea0d4de8-cedf-4542-8fa.web.app/claim`** (hoy el enlace sale con `https://myanimalog.invalid/claim`).
+- Pets ya tiene rutas nuevas que la app aún no usa (las viejas siguen vivas, marcadas deprecadas): `GET /pets/me`, `/pets/shared/me`, `/pets/invitations/me`, `PATCH /pets/{id}`.
+
 ## Pendientes generales
 - Poner cuotas diarias en Google Maps Platform y una alerta de presupuesto.
 - Agregar `.firebase/` al `.gitignore`.

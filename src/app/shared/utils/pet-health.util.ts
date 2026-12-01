@@ -15,6 +15,7 @@ import {
   Neutered,
   NeuteredStatus,
   PreventionState,
+  WeightRecord,
 } from 'src/app/models/pet-health.model';
 
 type Raw = Record<string, any>;
@@ -393,4 +394,59 @@ export function healthErrorText(e: HealthError): string {
     case 'NETWORK': return 'No pudimos conectar. Revisa tu conexión e intenta de nuevo.';
     default: return 'Algo salió mal. Intenta de nuevo en un momento.';
   }
+}
+
+// ---------------------------------------------------------------- Peso
+
+/** Un registro de `GET /weight?petId=` (lista directa, `{ data }` o `{ items }`), siempre en kg. */
+export function normalizeWeight(r: Raw): WeightRecord {
+  const raw = num(pick(r, 'weight', 'value', 'weightKg', 'weight_kg')) ?? 0;
+  const unit = text(pick(r, 'unit')).toLowerCase();
+  const kg = unit === 'g' ? raw / 1000 : unit === 'lb' || unit === 'lbs' ? raw * 0.453592 : raw;
+  const src = text(pick(r, 'source', 'origin', 'recordedBy', 'recorded_by')).toUpperCase();
+  return {
+    id: text(pick(r, 'id', 'weightRecordId')),
+    kg: Math.round(kg * 100) / 100,
+    date: isoDate(pick(r, 'date', 'recordedAt', 'recorded_at', 'createdAt', 'created_at')),
+    note: text(pick(r, 'note', 'notes')),
+    source: src === 'CLINIC' || pick(r, 'veterinaryId', 'veterinary_id') ? 'CLINIC' : 'OWNER',
+  };
+}
+
+/** Lista de pesos, del más reciente al más antiguo (sin los anulados). */
+export function normalizeWeights(res: unknown): WeightRecord[] {
+  const u = unwrap(res);
+  const list: unknown[] = Array.isArray(u) ? u : isObj(u) && Array.isArray(u['items']) ? u['items'] : isObj(u) && Array.isArray(u['records']) ? u['records'] : isObj(u) && 'weight' in u ? [u] : [];
+  return list
+    .filter(isObj)
+    .filter(r => !/ENTERED_IN_ERROR|VOID/i.test(text(pick(r, 'status'))))
+    .map(normalizeWeight)
+    .filter(w => w.kg > 0 && !!w.date)
+    .sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
+}
+
+/** "12,4 kg" */
+export function weightLabel(kg: number): string {
+  return `${kg.toLocaleString('es-CO', { maximumFractionDigits: 2 })} kg`;
+}
+
+/** Cambio frente al registro anterior: "+0,3 kg desde el 2 oct" o "Igual que el 2 oct". */
+export function weightTrend(list: WeightRecord[]): { text: string; dir: 'up' | 'down' | 'same' } | null {
+  if (list.length < 2) return null;
+  const [last, prev] = list;
+  const diff = Math.round((last.kg - prev.kg) * 100) / 100;
+  const since = healthDate(prev.date);
+  if (diff === 0) return { text: `Igual que el ${since}`, dir: 'same' };
+  const abs = Math.abs(diff).toLocaleString('es-CO', { maximumFractionDigits: 2 });
+  return { text: `${diff > 0 ? '+' : '−'}${abs} kg desde el ${since}`, dir: diff > 0 ? 'up' : 'down' };
+}
+
+/** Valida el peso escrito por el dueño (acepta coma decimal). Devuelve el número o un mensaje. */
+export function parseWeightInput(v: unknown): number | string {
+  const s = text(v).trim().replace(',', '.');
+  if (!s) return 'Escribe el peso.';
+  const n = Number(s);
+  if (!Number.isFinite(n) || n <= 0) return 'Escribe un peso válido, por ejemplo 12,5.';
+  if (n > 150) return 'Revisa el peso: debe estar en kilogramos.';
+  return Math.round(n * 100) / 100;
 }

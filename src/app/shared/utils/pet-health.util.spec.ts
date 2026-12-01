@@ -307,3 +307,34 @@ describe('pet-health.util', () => {
     });
   });
 });
+
+import { normalizeWeights as nw, parseWeightInput as pwi, weightTrend as wt } from './pet-health.util';
+
+describe('pet-health.util · peso', () => {
+  it('normaliza la lista, convierte unidades, quita anulados y ordena del más reciente al más antiguo', () => {
+    const list = nw([
+      { id: 'a', weight: 12.4, unit: 'kg', date: '2026-10-01' },
+      { id: 'b', weight: 12600, unit: 'g', date: '2026-11-01', source: 'CLINIC' },
+      { id: 'c', weight: 9, unit: 'kg', date: '2026-10-15', status: 'ENTERED_IN_ERROR' },
+    ]);
+    expect(list.map(w => w.id)).toEqual(['b', 'a']);
+    expect(list[0].kg).toBe(12.6);
+    expect(list[0].source).toBe('CLINIC');
+    expect(nw({ data: [{ id: 'x', weight: 3, date: '2026-01-01' }] }).length).toBe(1);
+    expect(nw([])).toEqual([]);
+  });
+
+  it('calcula la tendencia frente al registro anterior', () => {
+    const list = nw([{ id: 'a', weight: 12, date: '2026-10-01' }, { id: 'b', weight: 12.5, date: '2026-11-01' }]);
+    expect(wt(list)?.dir).toBe('up');
+    expect(wt(list)?.text).toContain('0,5 kg');
+    expect(wt(list.slice(0, 1))).toBeNull();
+  });
+
+  it('valida el peso escrito (coma decimal, vacío, negativo, en gramos por error)', () => {
+    expect(pwi('12,5')).toBe(12.5);
+    expect(typeof pwi('')).toBe('string');
+    expect(typeof pwi('-3')).toBe('string');
+    expect(typeof pwi('1200')).toBe('string');
+  });
+});

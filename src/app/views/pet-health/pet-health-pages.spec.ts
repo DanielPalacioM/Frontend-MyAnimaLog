@@ -40,6 +40,11 @@ describe('Pantallas de salud de la mascota', () => {
         changeAllergyState: jasmine.createSpy('changeAllergyState').and.returnValue(of({})),
         setAllergyStatus: jasmine.createSpy('setAllergyStatus').and.returnValue(of({})),
         setNeutered: jasmine.createSpy('setNeutered').and.callFake((_: string, status: string, at?: string) => of(normalizeNeutered({ status, at, source: 'OWNER' }))),
+        getWeights: jasmine.createSpy('getWeights').and.returnValue(of([
+          { id: 'w2', kg: 12.5, date: '2026-11-01', note: '', source: 'CLINIC' },
+          { id: 'w1', kg: 12, date: '2026-10-01', note: '', source: 'OWNER' },
+        ])),
+        addWeight: jasmine.createSpy('addWeight').and.returnValue(of({})),
       };
       const p = new HealthPage(route(), health);
       p.ngOnInit();
@@ -62,6 +67,25 @@ describe('Pantallas de salud de la mascota', () => {
       expect(owner.canChange(owner.active[1])).toBeFalse();
       const viewer = make(false);
       expect(viewer.canChange(viewer.active[0])).toBeFalse();
+    });
+
+    it('peso: muestra el último con la tendencia y valida antes de registrar', () => {
+      const p = make();
+      expect(p.weights?.length).toBe(2);
+      expect(p.trend?.dir).toBe('up');
+      expect(p.chart.length).toBe(2);
+
+      p.openWeight();
+      p.wValue = 'abc';
+      p.saveWeight();
+      expect(p.wError).toContain('peso válido');
+      expect(health.addWeight).not.toHaveBeenCalled();
+
+      p.wValue = '13,2';
+      p.saveWeight();
+      expect(health.addWeight).toHaveBeenCalledWith(jasmine.objectContaining({ petId: PET, weight: 13.2, unit: 'kg' }));
+      expect(p.weightOpen).toBeFalse();
+      expect(p.notice).toContain('13,2 kg');
     });
 
     it('si el backend todavía no publica las rutas lo dice, sin romper la pantalla', () => {

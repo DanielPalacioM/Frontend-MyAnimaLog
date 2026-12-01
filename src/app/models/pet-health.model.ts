@@ -139,3 +139,24 @@ export interface HealthError {
   status: number;
   message: string;
 }
+
+// ---------- Peso (`/weight`, Medical) ----------
+
+export interface WeightRecord {
+  id: string;
+  /** Siempre en kg (si llega en g o lb se convierte). */
+  kg: number;
+  /** `YYYY-MM-DD` */
+  date: string;
+  note: string;
+  /** `OWNER` (lo registró el dueño o un cuidador) o `CLINIC`. */
+  source: 'OWNER' | 'CLINIC';
+}
+
+export interface NewWeight {
+  petId: string;
+  weight: number;
+  unit: 'kg';
+  date: string;
+  note?: string;
+}
