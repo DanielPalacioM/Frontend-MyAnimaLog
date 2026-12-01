@@ -33,6 +33,11 @@
       <button class="btn-verify" type="button" [disabled]="!isComplete || verifying" (click)="verify()">
         {{ verifying ? 'Verificando...' : 'Verificar' }}
       </button>
+
+      <p class="resend-msg" *ngIf="resendMessage" role="status">{{ resendMessage }}</p>
+      <button class="btn-resend" type="button" [disabled]="resending || resendLeft > 0" (click)="resend()">
+        {{ resending ? 'Enviando...' : resendLeft > 0 ? 'Reenviar código en ' + resendLeft + ' s' : '¿No te llegó? Reenviar código' }}
+      </button>
     </div>
   </div>
 </ion-content>

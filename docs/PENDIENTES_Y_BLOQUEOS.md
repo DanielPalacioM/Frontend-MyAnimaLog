@@ -8,6 +8,8 @@ Al 1 de diciembre de 2026. Lo que **ya está hecho en el código** está en `CLA
 
 ## 1. Para backend (en orden de prioridad)
 
+> Versión lista para pasarles, con cómo verificar cada punto y qué colecciones de Postman faltan: **[BACKEND_PENDIENTES.md](BACKEND_PENDIENTES.md)**. Lo de abajo es el resumen.
+
 ### 1.1 `CLAIM_BASE_URL` de Veterinary — bloquea el reclamo de mascotas
 Los enlaces para que el dueño reclame una mascota salen como `https://myanimalog.invalid/claim/<token>` y no abren nada.
 - **Poner:** `CLAIM_BASE_URL=https://project-ea0d4de8-cedf-4542-8fa.web.app/claim` (sin espacios).

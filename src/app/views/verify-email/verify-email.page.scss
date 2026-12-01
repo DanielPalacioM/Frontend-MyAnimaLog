@@ -115,3 +115,6 @@ ion-content {
 
   &:disabled { opacity: 0.5; cursor: not-allowed; }
 }
+
+.resend-msg { margin: 14px 0 0; text-align: center; font-size: 14px; line-height: 1.4; color: #1f6f4a; }
+.btn-resend { display: block; margin: 10px auto 0; padding: 10px 14px; border: 0; background: none; color: #4037BE; font: 700 15px 'Actor', sans-serif; &:disabled { color: #6b6b80; font-weight: 500; } }

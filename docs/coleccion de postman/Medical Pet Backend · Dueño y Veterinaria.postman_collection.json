@@ -1,11 +1,11 @@
 {
   "info": {
-    "_postman_id": "2c402014-87a3-4591-9461-1831adb4d6f1",
+    "_postman_id": "8569e7a7-32c0-4a2a-b5f2-671b01a04c3e",
     "name": "Medical Pet Backend · Dueño y Veterinaria",
     "description": "Colección completa. Carpetas D* = DUEÑO (campos base). Carpetas V* = VETERINARIA (base + extra). Pasos: 1) Arranca el stub (node scripts/dev-auth/stub-services.mjs) y deja la terminal abierta. 2) Arranca Medical (npm run dev) con JWT_JWKS_URI, PETS_SERVICE_URL, VETERINARY_SERVICE_URL e INTERNAL_API_KEY. 3) Pega TOKEN_DUENO, TOKEN_CLINICA y TOKEN_OTRO_DUEÑO de la MISMA salida del stub. 4) Ejecuta las carpetas en orden con el Runner. Los NEGATIVO deben devolver el código indicado.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
     "_exporter_id": "44124838",
-    "_collection_link": "https://go.postman.co/collection/44124838-2c402014-87a3-4591-9461-1831adb4d6f1?source=collection_link"
+    "_collection_link": "https://go.postman.co/collection/44124838-8569e7a7-32c0-4a2a-b5f2-671b01a04c3e?source=collection_link"
   },
   "item": [
     {
@@ -2245,900 +2245,6 @@
               "path": [
                 "api",
                 "documents"
-              ]
-            }
-          },
-          "response": []
-        }
-      ]
-    },
-    {
-      "name": "D9. Datos clínicos de la mascota (dueño)",
-      "item": [
-        {
-          "name": "Declarar alergia (dueño, queda SUSPECTED)",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('status 201', function () { pm.response.to.have.status(201); });",
-                  "pm.test('queda SUSPECTED y con origen OWNER', function () { const j = pm.response.json(); pm.expect(j.status).to.eql('SUSPECTED'); });",
-                  "pm.collectionVariables.set('ownerAllergyId', pm.response.json().id);"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "auth": {
-              "type": "bearer",
-              "bearer": [
-                {
-                  "key": "token",
-                  "value": "{{tokenOwner}}",
-                  "type": "string"
-                }
-              ]
-            },
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"petId\": \"{{petMax}}\",\n  \"allergen\": \"Penicilina\",\n  \"category\": \"DRUG\",\n  \"severity\": \"SEVERE\",\n  \"reaction\": \"Urticaria\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
-            "url": {
-              "raw": "{{baseUrl}}/api/allergies",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "allergies"
-              ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "Alergias y estado general (dueño)",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('status 200', function () { pm.response.to.have.status(200); });",
-                  "pm.test('trae la lista y el estado', function () { const j = pm.response.json(); pm.expect(j.allergies).to.be.an('array'); pm.expect(j.allergyStatus).to.be.oneOf(['UNKNOWN','NONE_KNOWN','HAS_ALLERGIES']); });"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "auth": {
-              "type": "bearer",
-              "bearer": [
-                {
-                  "key": "token",
-                  "value": "{{tokenOwner}}",
-                  "type": "string"
-                }
-              ]
-            },
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/api/allergies?petId={{petMax}}",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "allergies"
-              ],
-              "query": [
-                {
-                  "key": "petId",
-                  "value": "{{petMax}}"
-                }
-              ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "NEGATIVO: dueño declara \"sin alergias\" con una alergia vigente (409)",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('status 409', function () { pm.response.to.have.status(409); });",
-                  "pm.test('código ACTIVE_ALLERGIES_EXIST', function () { pm.expect(pm.response.json().code).to.eql('ACTIVE_ALLERGIES_EXIST'); });"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "auth": {
-              "type": "bearer",
-              "bearer": [
-                {
-                  "key": "token",
-                  "value": "{{tokenOwner}}",
-                  "type": "string"
-                }
-              ]
-            },
-            "method": "PUT",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"allergyStatus\": \"NONE_KNOWN\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
-            "url": {
-              "raw": "{{baseUrl}}/api/pets/{{petMax}}/clinical-profile",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "pets",
-                "{{petMax}}",
-                "clinical-profile"
-              ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "NEGATIVO: dueño confirma su propia alergia (403)",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('status 403', function () { pm.response.to.have.status(403); });",
-                  "pm.test('código OWNER_CANNOT_CONFIRM', function () { pm.expect(pm.response.json().code).to.eql('OWNER_CANNOT_CONFIRM'); });"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "auth": {
-              "type": "bearer",
-              "bearer": [
-                {
-                  "key": "token",
-                  "value": "{{tokenOwner}}",
-                  "type": "string"
-                }
-              ]
-            },
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
-            "url": {
-              "raw": "{{baseUrl}}/api/allergies/{{ownerAllergyId}}/confirm",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "allergies",
-                "{{ownerAllergyId}}",
-                "confirm"
-              ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "Corregir alergia con motivo (dueño)",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('status 201', function () { pm.response.to.have.status(201); });",
-                  "pm.test('devuelve la versión', function () { pm.expect(pm.response.json().version).to.be.a('number'); });"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "auth": {
-              "type": "bearer",
-              "bearer": [
-                {
-                  "key": "token",
-                  "value": "{{tokenOwner}}",
-                  "type": "string"
-                }
-              ]
-            },
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"reason\": \"Corrección de prueba (motivo obligatorio)\",\n  \"reaction\": \"Edema facial\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
-            "url": {
-              "raw": "{{baseUrl}}/api/allergies/{{ownerAllergyId}}/corrections",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "allergies",
-                "{{ownerAllergyId}}",
-                "corrections"
-              ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "NEGATIVO: corrección sin motivo (400)",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('status 400', function () { pm.response.to.have.status(400); });",
-                  "pm.test('código REASON_REQUIRED', function () { pm.expect(pm.response.json().code).to.eql('REASON_REQUIRED'); });"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "auth": {
-              "type": "bearer",
-              "bearer": [
-                {
-                  "key": "token",
-                  "value": "{{tokenOwner}}",
-                  "type": "string"
-                }
-              ]
-            },
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"reaction\": \"sin motivo\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
-            "url": {
-              "raw": "{{baseUrl}}/api/allergies/{{ownerAllergyId}}/corrections",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "allergies",
-                "{{ownerAllergyId}}",
-                "corrections"
-              ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "NEGATIVO: corrección que pone CONFIRMED (403)",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('status 403', function () { pm.response.to.have.status(403); });",
-                  "pm.test('código USE_CONFIRM_ENDPOINT', function () { pm.expect(pm.response.json().code).to.eql('USE_CONFIRM_ENDPOINT'); });"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "auth": {
-              "type": "bearer",
-              "bearer": [
-                {
-                  "key": "token",
-                  "value": "{{tokenOwner}}",
-                  "type": "string"
-                }
-              ]
-            },
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"reason\": \"Intento del dueño\",\n  \"status\": \"CONFIRMED\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
-            "url": {
-              "raw": "{{baseUrl}}/api/allergies/{{ownerAllergyId}}/corrections",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "allergies",
-                "{{ownerAllergyId}}",
-                "corrections"
-              ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "Versiones de la alergia (dueño)",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('status 200', function () { pm.response.to.have.status(200); });",
-                  "pm.test('es una lista', function () { pm.expect(pm.response.json()).to.be.an('array'); });"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "auth": {
-              "type": "bearer",
-              "bearer": [
-                {
-                  "key": "token",
-                  "value": "{{tokenOwner}}",
-                  "type": "string"
-                }
-              ]
-            },
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/api/allergies/{{ownerAllergyId}}/corrections",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "allergies",
-                "{{ownerAllergyId}}",
-                "corrections"
-              ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "NEGATIVO: otro dueño sin acceso a la mascota (403)",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('status 403', function () { pm.response.to.have.status(403); });",
-                  "pm.test('código PET_NOT_OWNED', function () { pm.expect(pm.response.json().code).to.eql('PET_NOT_OWNED'); });"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "auth": {
-              "type": "bearer",
-              "bearer": [
-                {
-                  "key": "token",
-                  "value": "{{tokenOtherOwner}}",
-                  "type": "string"
-                }
-              ]
-            },
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/api/allergies?petId={{petMax}}",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "allergies"
-              ],
-              "query": [
-                {
-                  "key": "petId",
-                  "value": "{{petMax}}"
-                }
-              ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "Esterilización declarada por el dueño",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('status 200', function () { pm.response.to.have.status(200); });",
-                  "pm.test('queda con origen OWNER', function () { pm.expect(pm.response.json().neutered.source).to.eql('OWNER'); });"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "auth": {
-              "type": "bearer",
-              "bearer": [
-                {
-                  "key": "token",
-                  "value": "{{tokenOwner}}",
-                  "type": "string"
-                }
-              ]
-            },
-            "method": "PUT",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"neuteredStatus\": \"YES\",\n  \"neuteredAt\": \"2024-03-01\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
-            "url": {
-              "raw": "{{baseUrl}}/api/pets/{{petMax}}/clinical-profile",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "pets",
-                "{{petMax}}",
-                "clinical-profile"
-              ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "NEGATIVO: esterilización con fecha futura (400)",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('status 400', function () { pm.response.to.have.status(400); });",
-                  "pm.test('código VALIDATION_ERROR', function () { pm.expect(pm.response.json().code).to.eql('VALIDATION_ERROR'); });"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "auth": {
-              "type": "bearer",
-              "bearer": [
-                {
-                  "key": "token",
-                  "value": "{{tokenOwner}}",
-                  "type": "string"
-                }
-              ]
-            },
-            "method": "PUT",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"neuteredStatus\": \"YES\",\n  \"neuteredAt\": \"2099-01-01\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
-            "url": {
-              "raw": "{{baseUrl}}/api/pets/{{petMax}}/clinical-profile",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "pets",
-                "{{petMax}}",
-                "clinical-profile"
-              ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "NEGATIVO: esterilización con fecha anterior al nacimiento (400)",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('status 400', function () { pm.response.to.have.status(400); });",
-                  "pm.test('código VALIDATION_ERROR', function () { pm.expect(pm.response.json().code).to.eql('VALIDATION_ERROR'); });"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "auth": {
-              "type": "bearer",
-              "bearer": [
-                {
-                  "key": "token",
-                  "value": "{{tokenOwner}}",
-                  "type": "string"
-                }
-              ]
-            },
-            "method": "PUT",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"neuteredStatus\": \"YES\",\n  \"neuteredAt\": \"1990-01-01\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
-            "url": {
-              "raw": "{{baseUrl}}/api/pets/{{petMax}}/clinical-profile",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "pets",
-                "{{petMax}}",
-                "clinical-profile"
-              ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "Registrar última desparasitación interna (dueño)",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('status 201', function () { pm.response.to.have.status(201); });",
-                  "pm.test('devuelve el id del registro', function () { pm.expect(pm.response.json().id).to.be.a('string'); });",
-                  "pm.collectionVariables.set('ownerDewormingId', pm.response.json().id);"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "auth": {
-              "type": "bearer",
-              "bearer": [
-                {
-                  "key": "token",
-                  "value": "{{tokenOwner}}",
-                  "type": "string"
-                }
-              ]
-            },
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"petId\": \"{{petMax}}\",\n  \"kind\": \"INTERNAL\",\n  \"product\": \"Drontal\",\n  \"dose\": \"1 tableta\",\n  \"weightKg\": 4.2,\n  \"applicationDate\": \"2026-10-01\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
-            "url": {
-              "raw": "{{baseUrl}}/api/dewormings",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "dewormings"
-              ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "NEGATIVO: desparasitación con fecha futura (400)",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('status 400', function () { pm.response.to.have.status(400); });",
-                  "pm.test('código VALIDATION_ERROR', function () { pm.expect(pm.response.json().code).to.eql('VALIDATION_ERROR'); });"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "auth": {
-              "type": "bearer",
-              "bearer": [
-                {
-                  "key": "token",
-                  "value": "{{tokenOwner}}",
-                  "type": "string"
-                }
-              ]
-            },
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"petId\": \"{{petMax}}\",\n  \"kind\": \"INTERNAL\",\n  \"product\": \"Drontal\",\n  \"applicationDate\": \"2099-01-01\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
-            "url": {
-              "raw": "{{baseUrl}}/api/dewormings",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "dewormings"
-              ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "Estado de desparasitación (dueño)",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('status 200', function () { pm.response.to.have.status(200); });",
-                  "pm.test('trae la última dosis por tipo', function () { const j = pm.response.json(); pm.expect(j.dewormings.INTERNAL).to.have.property('registered'); pm.expect(j.dewormings.INTERNAL).to.have.property('lastApplicationDate'); });"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "auth": {
-              "type": "bearer",
-              "bearer": [
-                {
-                  "key": "token",
-                  "value": "{{tokenOwner}}",
-                  "type": "string"
-                }
-              ]
-            },
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/api/dewormings?petId={{petMax}}",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "dewormings"
-              ],
-              "query": [
-                {
-                  "key": "petId",
-                  "value": "{{petMax}}"
-                }
-              ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "Anular dosis registrada por error (dueño)",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('status 201', function () { pm.response.to.have.status(201); });"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "auth": {
-              "type": "bearer",
-              "bearer": [
-                {
-                  "key": "token",
-                  "value": "{{tokenOwner}}",
-                  "type": "string"
-                }
-              ]
-            },
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"reason\": \"Se registró por error\",\n  \"status\": \"ENTERED_IN_ERROR\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
-            "url": {
-              "raw": "{{baseUrl}}/api/dewormings/{{ownerDewormingId}}/corrections",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "dewormings",
-                "{{ownerDewormingId}}",
-                "corrections"
-              ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "Resumen clínico con datos de salud (dueño)",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('status 200', function () { pm.response.to.have.status(200); });",
-                  "pm.test('trae alergias, esterilización y prevención', function () { const d = pm.response.json().data; pm.expect(d.allergies).to.be.an('array'); pm.expect(d.neutered).to.be.an('object'); pm.expect(d.prevention).to.be.an('object'); });"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "auth": {
-              "type": "bearer",
-              "bearer": [
-                {
-                  "key": "token",
-                  "value": "{{tokenOwner}}",
-                  "type": "string"
-                }
-              ]
-            },
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/api/pets/{{petMax}}/clinical-summary",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "pets",
-                "{{petMax}}",
-                "clinical-summary"
               ]
             }
           },
@@ -5728,7 +4834,918 @@
       ]
     },
     {
-      "name": "V10. Datos clínicos de la mascota (clínica)",
+      "name": "D9.1 Alergias (DUEÑO)",
+      "item": [
+        {
+          "name": "Declarar alergia (dueño, queda SUSPECTED)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 201', function () { pm.response.to.have.status(201); });",
+                  "pm.test('queda SUSPECTED y con origen OWNER', function () { const j = pm.response.json(); pm.expect(j.status).to.eql('SUSPECTED'); });",
+                  "pm.collectionVariables.set('ownerAllergyId', pm.response.json().id);",
+                  "pm.test('devuelve los datos enviados', function () { const j = pm.response.json(); pm.expect(j.allergen).to.eql('Penicilina'); pm.expect(j.severity).to.eql('SEVERE'); pm.expect(j.petId).to.be.a('string'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenOwner}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"petId\": \"{{petMax}}\",\n  \"allergen\": \"Penicilina\",\n  \"category\": \"DRUG\",\n  \"severity\": \"SEVERE\",\n  \"reaction\": \"Urticaria\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/allergies",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "allergies"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Alergias y estado general (dueño)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('trae la lista y el estado', function () { const j = pm.response.json(); pm.expect(j.allergies).to.be.an('array'); pm.expect(j.allergyStatus).to.be.oneOf(['UNKNOWN','NONE_KNOWN','HAS_ALLERGIES']); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenOwner}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/allergies?petId={{petMax}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "allergies"
+              ],
+              "query": [
+                {
+                  "key": "petId",
+                  "value": "{{petMax}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "NEGATIVO: dueño declara \"sin alergias\" con una alergia vigente (409)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 409', function () { pm.response.to.have.status(409); });",
+                  "pm.test('código ACTIVE_ALLERGIES_EXIST', function () { pm.expect(pm.response.json().code).to.eql('ACTIVE_ALLERGIES_EXIST'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenOwner}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"allergyStatus\": \"NONE_KNOWN\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/pets/{{petMax}}/clinical-profile",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "pets",
+                "{{petMax}}",
+                "clinical-profile"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "NEGATIVO: dueño confirma su propia alergia (403)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 403', function () { pm.response.to.have.status(403); });",
+                  "pm.test('código OWNER_CANNOT_CONFIRM', function () { pm.expect(pm.response.json().code).to.eql('OWNER_CANNOT_CONFIRM'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenOwner}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/allergies/{{ownerAllergyId}}/confirm",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "allergies",
+                "{{ownerAllergyId}}",
+                "confirm"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Corregir alergia con motivo (dueño)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 201', function () { pm.response.to.have.status(201); });",
+                  "pm.test('devuelve la versión', function () { pm.expect(pm.response.json().version).to.be.a('number'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenOwner}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"Corrección de prueba (motivo obligatorio)\",\n  \"reaction\": \"Edema facial\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/allergies/{{ownerAllergyId}}/corrections",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "allergies",
+                "{{ownerAllergyId}}",
+                "corrections"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "NEGATIVO: corrección sin motivo (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 400', function () { pm.response.to.have.status(400); });",
+                  "pm.test('código REASON_REQUIRED', function () { pm.expect(pm.response.json().code).to.eql('REASON_REQUIRED'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenOwner}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reaction\": \"sin motivo\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/allergies/{{ownerAllergyId}}/corrections",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "allergies",
+                "{{ownerAllergyId}}",
+                "corrections"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "NEGATIVO: corrección que pone CONFIRMED (403)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 403', function () { pm.response.to.have.status(403); });",
+                  "pm.test('código USE_CONFIRM_ENDPOINT', function () { pm.expect(pm.response.json().code).to.eql('USE_CONFIRM_ENDPOINT'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenOwner}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"Intento del dueño\",\n  \"status\": \"CONFIRMED\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/allergies/{{ownerAllergyId}}/corrections",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "allergies",
+                "{{ownerAllergyId}}",
+                "corrections"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Versiones de la alergia (dueño)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('es una lista', function () { pm.expect(pm.response.json()).to.be.an('array'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenOwner}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/allergies/{{ownerAllergyId}}/corrections",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "allergies",
+                "{{ownerAllergyId}}",
+                "corrections"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "NEGATIVO: otro dueño sin acceso a la mascota (403)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 403', function () { pm.response.to.have.status(403); });",
+                  "pm.test('código PET_NOT_OWNED', function () { pm.expect(pm.response.json().code).to.eql('PET_NOT_OWNED'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenOtherOwner}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/allergies?petId={{petMax}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "allergies"
+              ],
+              "query": [
+                {
+                  "key": "petId",
+                  "value": "{{petMax}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Anular dosis registrada por error (dueño)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 201', function () { pm.response.to.have.status(201); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenOwner}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"Se registró por error\",\n  \"status\": \"ENTERED_IN_ERROR\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/dewormings/{{ownerDewormingId}}/corrections",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "dewormings",
+                "{{ownerDewormingId}}",
+                "corrections"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "D9.2 Esterilización (DUEÑO)",
+      "item": [
+        {
+          "name": "Esterilización declarada por el dueño",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('queda con origen OWNER', function () { pm.expect(pm.response.json().neutered.source).to.eql('OWNER'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenOwner}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"neuteredStatus\": \"YES\",\n  \"neuteredAt\": \"2024-03-01\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/pets/{{petMax}}/clinical-profile",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "pets",
+                "{{petMax}}",
+                "clinical-profile"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "NEGATIVO: esterilización con fecha futura (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 400', function () { pm.response.to.have.status(400); });",
+                  "pm.test('código VALIDATION_ERROR', function () { pm.expect(pm.response.json().code).to.eql('VALIDATION_ERROR'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenOwner}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"neuteredStatus\": \"YES\",\n  \"neuteredAt\": \"2099-01-01\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/pets/{{petMax}}/clinical-profile",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "pets",
+                "{{petMax}}",
+                "clinical-profile"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "NEGATIVO: esterilización con fecha anterior al nacimiento (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 400', function () { pm.response.to.have.status(400); });",
+                  "pm.test('código VALIDATION_ERROR', function () { pm.expect(pm.response.json().code).to.eql('VALIDATION_ERROR'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenOwner}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"neuteredStatus\": \"YES\",\n  \"neuteredAt\": \"1990-01-01\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/pets/{{petMax}}/clinical-profile",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "pets",
+                "{{petMax}}",
+                "clinical-profile"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "D9.3 Desparasitación (DUEÑO)",
+      "item": [
+        {
+          "name": "Registrar última desparasitación interna (dueño)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 201', function () { pm.response.to.have.status(201); });",
+                  "pm.test('devuelve el id del registro', function () { pm.expect(pm.response.json().id).to.be.a('string'); });",
+                  "pm.collectionVariables.set('ownerDewormingId', pm.response.json().id);",
+                  "pm.test('devuelve los datos enviados', function () { const j = pm.response.json(); pm.expect(j.product).to.eql('Drontal'); pm.expect(j.kind).to.eql('INTERNAL'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenOwner}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"petId\": \"{{petMax}}\",\n  \"kind\": \"INTERNAL\",\n  \"product\": \"Drontal\",\n  \"dose\": \"1 tableta\",\n  \"weightKg\": 4.2,\n  \"applicationDate\": \"2026-10-01\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/dewormings",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "dewormings"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "NEGATIVO: desparasitación con fecha futura (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 400', function () { pm.response.to.have.status(400); });",
+                  "pm.test('código VALIDATION_ERROR', function () { pm.expect(pm.response.json().code).to.eql('VALIDATION_ERROR'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenOwner}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"petId\": \"{{petMax}}\",\n  \"kind\": \"INTERNAL\",\n  \"product\": \"Drontal\",\n  \"applicationDate\": \"2099-01-01\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/dewormings",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "dewormings"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Estado de desparasitación (dueño)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('trae la última dosis por tipo', function () { const j = pm.response.json(); pm.expect(j.dewormings.INTERNAL).to.have.property('registered'); pm.expect(j.dewormings.INTERNAL).to.have.property('lastApplicationDate'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenOwner}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/dewormings?petId={{petMax}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "dewormings"
+              ],
+              "query": [
+                {
+                  "key": "petId",
+                  "value": "{{petMax}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "D9.4 Resumen clínico (DUEÑO)",
+      "item": [
+        {
+          "name": "Resumen clínico con datos de salud (dueño)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('trae alergias, esterilización y prevención', function () { const d = pm.response.json().data; pm.expect(d.allergies).to.be.an('array'); pm.expect(d.neutered).to.be.an('object'); pm.expect(d.prevention).to.be.an('object'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenOwner}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/pets/{{petMax}}/clinical-summary",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "pets",
+                "{{petMax}}",
+                "clinical-summary"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "V10.1 Alergias (CLÍNICA)",
       "item": [
         {
           "name": "Confirmar alergia declarada por el dueño (clínica)",
@@ -5852,7 +5869,8 @@
                 "exec": [
                   "pm.test('status 201', function () { pm.response.to.have.status(201); });",
                   "pm.test('queda CONFIRMED', function () { pm.expect(pm.response.json().status).to.eql('CONFIRMED'); });",
-                  "pm.collectionVariables.set('clinicAllergyId', pm.response.json().id);"
+                  "pm.collectionVariables.set('clinicAllergyId', pm.response.json().id);",
+                  "pm.test('devuelve los datos enviados', function () { const j = pm.response.json(); pm.expect(j.allergen).to.eql('Pollo'); pm.expect(j.status).to.eql('CONFIRMED'); });"
                 ]
               }
             }
@@ -6102,6 +6120,67 @@
           "response": []
         },
         {
+          "name": "Agregar medicación que coincide con una alergia (aviso, clínica)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 201', function () { pm.response.to.have.status(201); });",
+                  "pm.test('avisa de la alergia a penicilina', function () { const w = pm.response.json().allergyWarnings; pm.expect(w).to.be.an('array'); pm.expect(w.length).to.be.above(0); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenClinic}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Penicilina G procaína\",\n  \"dosage\": \"1 ml\",\n  \"frequency\": \"cada 24 h\",\n  \"duration\": \"5 días\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/treatments/{{treatmentId}}/add-medication",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "treatments",
+                "{{treatmentId}}",
+                "add-medication"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "V10.2 Esterilización (CLÍNICA)",
+      "item": [
+        {
           "name": "Esterilización confirmada por la clínica",
           "event": [
             {
@@ -6156,7 +6235,12 @@
             }
           },
           "response": []
-        },
+        }
+      ]
+    },
+    {
+      "name": "V10.3 Desparasitación (CLÍNICA)",
+      "item": [
         {
           "name": "Registrar última desparasitación externa (clínica)",
           "event": [
@@ -6166,7 +6250,8 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('status 201', function () { pm.response.to.have.status(201); });",
-                  "pm.test('devuelve el id del registro', function () { pm.expect(pm.response.json().id).to.be.a('string'); });"
+                  "pm.test('devuelve el id del registro', function () { pm.expect(pm.response.json().id).to.be.a('string'); });",
+                  "pm.test('devuelve los datos enviados', function () { const j = pm.response.json(); pm.expect(j.product).to.eql('Frontline'); pm.expect(j.kind).to.eql('EXTERNAL'); });"
                 ]
               }
             }
@@ -6256,7 +6341,12 @@
             }
           },
           "response": []
-        },
+        }
+      ]
+    },
+    {
+      "name": "V10.4 Resumen clínico (CLÍNICA)",
+      "item": [
         {
           "name": "Resumen clínico (clínica, recepción)",
           "event": [
@@ -6294,62 +6384,6 @@
                 "pets",
                 "{{petMax}}",
                 "clinical-summary"
-              ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "Agregar medicación que coincide con una alergia (aviso, clínica)",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('status 201', function () { pm.response.to.have.status(201); });",
-                  "pm.test('avisa de la alergia a penicilina', function () { const w = pm.response.json().allergyWarnings; pm.expect(w).to.be.an('array'); pm.expect(w.length).to.be.above(0); });"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "auth": {
-              "type": "bearer",
-              "bearer": [
-                {
-                  "key": "token",
-                  "value": "{{tokenClinic}}",
-                  "type": "string"
-                }
-              ]
-            },
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"name\": \"Penicilina G procaína\",\n  \"dosage\": \"1 ml\",\n  \"frequency\": \"cada 24 h\",\n  \"duration\": \"5 días\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
-            "url": {
-              "raw": "{{baseUrl}}/api/treatments/{{treatmentId}}/add-medication",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "treatments",
-                "{{treatmentId}}",
-                "add-medication"
               ]
             }
           },

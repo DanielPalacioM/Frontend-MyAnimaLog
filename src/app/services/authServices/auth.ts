@@ -43,6 +43,11 @@ export class AuthService {
     return this.http.post(`${this.baseUrl}/user/register`, userData);
   }
 
+  // POST /auth/resend-verification { email }  (público; respeta un cooldown de 60 s y siempre responde un mensaje genérico)
+  resendVerification(email: string): Observable<any> {
+    return this.http.post(`${this.baseUrl}/auth/resend-verification`, { email });
+  }
+
   // POST /auth/verify-email { email, code } -> confirma el PIN que llega al
   // correo después de registrarse (solo la primera vez).
   verifyEmail(email: string, code: string): Observable<any> {

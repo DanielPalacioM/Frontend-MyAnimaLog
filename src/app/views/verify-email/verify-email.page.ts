@@ -17,6 +17,12 @@ export class VerifyEmailPage {
   email = '';
   verifying = false;
   errorMessage = '';
+  /** Reenviar el código: el backend lo limita a uno cada 60 s. */
+  readonly resendCooldown = 60;
+  resendLeft = 0;
+  resending = false;
+  resendMessage = '';
+  private timer: ReturnType<typeof setInterval> | null = null;
 
   @ViewChildren('digitInput') digitInputs!: QueryList<ElementRef<HTMLInputElement>>;
 
@@ -93,6 +99,41 @@ export class VerifyEmailPage {
         this.focus(0);
       }
     });
+  }
+
+  /** "Reenviar código": si el PIN venció o no llegó. Se bloquea 60 s, igual que el backend. */
+  resend() {
+    if (this.resending || this.resendLeft > 0 || !this.email) return;
+    this.resending = true;
+    this.resendMessage = '';
+    this.errorMessage = '';
+    const done = (msg: string, lock: boolean) => {
+      this.resending = false;
+      this.resendMessage = msg;
+      if (lock) this.startCooldown();
+    };
+    this.authService.resendVerification(this.email).subscribe({
+      next: () => done('Te enviamos un código nuevo. Revisa también la carpeta de spam.', true),
+      error: (err) => {
+        console.error('❌ Error reenviando el código:', err);
+        // 429: todavía no pasa el minuto; se bloquea igual para que no insista.
+        if (err?.status === 429) done('Espera un momento antes de pedir otro código.', true);
+        else { this.resending = false; this.errorMessage = 'No pudimos reenviar el código. Intenta de nuevo.'; }
+      }
+    });
+  }
+
+  private startCooldown() {
+    this.resendLeft = this.resendCooldown;
+    if (this.timer) clearInterval(this.timer);
+    this.timer = setInterval(() => {
+      this.resendLeft = Math.max(0, this.resendLeft - 1);
+      if (!this.resendLeft && this.timer) { clearInterval(this.timer); this.timer = null; }
+    }, 1000);
+  }
+
+  ionViewWillLeave() {
+    if (this.timer) { clearInterval(this.timer); this.timer = null; }
   }
 
   goToLogin() {

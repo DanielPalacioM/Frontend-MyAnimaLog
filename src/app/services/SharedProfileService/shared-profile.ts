@@ -32,11 +32,6 @@ export class SharedProfileService {
     });
   }
 
-  // GET /pets/{petId}/access/{userId}
-  getAccess(petId: string, userId: string): Observable<PetAccess> {
-    return this.http.get<PetAccess>(`${this.baseUrl}/${petId}/access/${userId}`);
-  }
-
   // PATCH /pets/{petId}/access/{userId}
   updateAccessRole(petId: string, userId: string, newRole: AccessRole): Observable<any> {
     const ownerId = this.getOwnerId();
