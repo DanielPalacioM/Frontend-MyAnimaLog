@@ -1,5 +1,6 @@
 import { Component, Input, Output, EventEmitter, OnInit, OnChanges, SimpleChanges } from '@angular/core';
 import { ActionSheetController } from '@ionic/angular';
+import { I18nService } from 'src/app/i18n/i18n';
 
 @Component({
   selector: 'app-avatar',
@@ -19,7 +20,7 @@ export class AvatarComponent implements OnInit, OnChanges {
   defaultImage: string = 'assets/images/Profile/ImageUser.png';
   hasCustomImage: boolean = false;
 
-  constructor(private actionSheetController: ActionSheetController) {}
+  constructor(private actionSheetController: ActionSheetController, private i18n: I18nService) {}
 
   ngOnInit() {
 
@@ -57,18 +58,18 @@ export class AvatarComponent implements OnInit, OnChanges {
   // ✅ ActionSheet con opciones
   async showImageOptions() {
     const actionSheet = await this.actionSheetController.create({
-      header: 'Profile Photo',
+      header: this.i18n.t('Foto de perfil'),
       cssClass: 'custom-action-sheet',
       buttons: [
         {
-          text: 'Edit photo',
+          text: this.i18n.t('Cambiar foto'),
           icon: 'camera-outline',
           handler: () => {
             this.triggerFileInput();
           }
         },
         {
-          text: 'Remove photo',
+          text: this.i18n.t('Quitar foto'),
           icon: 'trash-outline',
           role: 'destructive',
           handler: () => {
@@ -76,7 +77,7 @@ export class AvatarComponent implements OnInit, OnChanges {
           }
         },
         {
-          text: 'Cancel',
+          text: this.i18n.t('Cancelar'),
           icon: 'close-outline',
           role: 'cancel'
         }

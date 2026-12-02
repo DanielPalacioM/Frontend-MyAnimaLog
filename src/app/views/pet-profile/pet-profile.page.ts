@@ -173,7 +173,7 @@ closePhotoViewer(): void {
   }
 
   private maybeStartTutorial(): void {
-    if (this.tourOpen || this.tutorialService.hasSeen('pet-profile')) return;
+    if (this.tourOpen || !this.tutorialService.shouldShow('pet-profile')) return;
     this.tourSteps = this.tutorialService.getSteps('pet-profile');
     this.tourOpen = true;
   }
@@ -410,7 +410,7 @@ private toLocalTimeString(d: Date): string {
     return {
       age: this.formatAge(pet.ageMonths, pet.birthDate),
       weight: pet.weight != null ? `${pet.weight} kg` : 'No registrado',
-      gender: pet.sex || '—',
+      gender: pet.sex === 'MALE' ? 'Macho' : pet.sex === 'FEMALE' ? 'Hembra' : (pet.sex || '—'),
       height: pet.height != null ? `${pet.height} cm` : 'No registrado',
     };
   }

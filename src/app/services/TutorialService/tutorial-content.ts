@@ -32,22 +32,22 @@ export const TUTORIAL_STEPS: Record<TutorialKey, TutorialStep[]> = {
     },
     {
       target: 'home-quick-shared',
-      title: 'Shared pet',
+      title: 'Compartir',
       text: 'Comparte el perfil de tu mascota con familiares o cuidadores. Tú decides si pueden editar o solo ver.',
     },
     {
       target: 'home-quick-add',
-      title: 'Add pet',
+      title: 'Agregar mascota',
       text: 'Registra una mascota con su foto, especie, raza, fecha de nacimiento, peso y altura.',
     },
     {
       target: 'home-quick-calendar',
-      title: 'Calendar',
+      title: 'Calendario',
       text: 'Abre el calendario general con los eventos de todas tus mascotas juntos.',
     },
     {
       target: 'home-quick-maps',
-      title: 'Maps',
+      title: 'Mapa',
       text: 'Encuentra veterinarias cerca de ti, mira a cuánto están y agenda una cita.',
     },
     {

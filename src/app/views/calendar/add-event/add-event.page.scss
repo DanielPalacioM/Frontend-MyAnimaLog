@@ -327,7 +327,7 @@
       font-size: 11px;
       color: #666;
       font-family: 'Actor', sans-serif;
-      text-transform: capitalize;
+      display: inline-block; &::first-letter { text-transform: uppercase; }
     }
   }
 }

@@ -97,18 +97,18 @@
         [class.active]="activeQuickItem === 'shared'"
         (click)="onQuickItemTap('shared', '/shared-profiles')">
         <div class="quick-icon-wrap">
-          <img src="assets/images/Home_icons/SharedProfileIcon.png" alt="shared pet" />
+          <img src="assets/images/Home_icons/SharedProfileIcon.png" alt="Compartir" />
         </div>
-        <span>Shared pet</span>
+        <span>{{ 'Compartir' | t }}</span>
       </div>
       <div class="quick-item" data-tour="home-quick-add"
         [class.pulse]="!hasPets"
         [class.active]="activeQuickItem === 'add'"
         (click)="onAddPet()">
         <div class="quick-icon-wrap add">
-          <img src="assets/images/Home_icons/addPet.png" alt="add pet" />
+          <img src="assets/images/Home_icons/addPet.png" alt="Agregar mascota" />
         </div>
-        <span>Add pet</span>
+        <span>{{ 'Agregar mascota' | t }}</span>
         <div class="tutorial-tooltip" *ngIf="!hasPets && !tourOpen">
           ¡Agrega tu mascota!
         </div>
@@ -117,17 +117,17 @@
         [class.active]="activeQuickItem === 'calendar'"
         (click)="onQuickItemTap('calendar', '/calendar')">
         <div class="quick-icon-wrap">
-          <img src="assets/images/Home_icons/CalendarIcon.png" alt="calendar" />
+          <img src="assets/images/Home_icons/CalendarIcon.png" alt="Calendario" />
         </div>
-        <span>Calendar</span>
+        <span>{{ 'Calendario' | t }}</span>
       </div>
       <div class="quick-item" data-tour="home-quick-maps"
         [class.active]="activeQuickItem === 'maps'"
         (click)="onQuickItemTap('maps', '/maps')">
         <div class="quick-icon-wrap">
-          <img src="assets/images/Home_icons/UbicacionIcon.png" alt="maps" />
+          <img src="assets/images/Home_icons/UbicacionIcon.png" alt="Mapa" />
         </div>
-        <span>Maps</span>
+        <span>{{ 'Mapa' | t }}</span>
       </div>
     </div>
 
@@ -158,7 +158,6 @@
 
     <!-- ESTA SEMANA: desliza para cambiar de semana, toca un día para ver lo que tiene, mantén presionado para abrir el calendario -->
     <div class="week-card" data-tour="home-calendar-card"
-      (touchstart)="onWeekTouchStart($event)" (touchend)="onWeekTouchEnd($event)"
       (pointerdown)="onWeekPressStart($event)" (pointerup)="onWeekPressEnd()" (pointercancel)="onWeekPressEnd()" (pointerleave)="onWeekPressEnd()"
       (contextmenu)="$event.preventDefault()">
       <div class="week-head">
@@ -168,13 +167,21 @@
         <span class="week-grow"></span>
         <button type="button" class="week-link" (click)="openCalendar()">Ver calendario <ion-icon name="chevron-forward-outline"></ion-icon></button>
       </div>
-      <div class="week-days" [ngClass]="weekAnim ? 'anim-' + weekAnim : ''">
-        <button type="button" class="week-day" *ngFor="let d of week" [class.today]="d.today" [class.selected]="d.key === selectedDay"
-          (pointerdown)="pressDay = d.key" (click)="pickWeekDay(d.key)" [attr.aria-label]="d.num + (d.mark ? ', con citas o eventos' : '')" [attr.aria-pressed]="d.key === selectedDay">
-          <small>{{ d.letter }}</small>
-          <span class="num">{{ d.num }}</span>
-          <i class="dot" [ngClass]="d.mark ? 'dot-' + d.mark : ''"></i>
-        </button>
+      <!-- La semana sigue al dedo: se ve la vecina mientras se arrastra, y si no se pasa del todo, regresa sola -->
+      <div class="week-viewport" #weekViewport
+        (pointerdown)="onWeekDragStart($event)" (pointermove)="onWeekDragMove($event)"
+        (pointerup)="onWeekDragEnd($event)" (pointercancel)="onWeekDragCancel()">
+        <div class="week-track" [class.settle]="weekSettle" [style.transform]="weekTransform">
+          <div class="week-days" *ngFor="let pane of weekPanes; let pi = index" [attr.aria-hidden]="pi !== 1">
+            <button type="button" class="week-day" *ngFor="let d of pane" [class.today]="d.today" [class.selected]="d.key === selectedDay"
+              [attr.tabindex]="pi === 1 ? 0 : -1"
+              (pointerdown)="pressDay = d.key" (click)="pickWeekDay(d.key)" [attr.aria-label]="d.num + (d.mark ? ', con citas o eventos' : '')" [attr.aria-pressed]="d.key === selectedDay">
+              <small>{{ d.letter }}</small>
+              <span class="num">{{ d.num }}</span>
+              <i class="dot" [ngClass]="d.mark ? 'dot-' + d.mark : ''"></i>
+            </button>
+          </div>
+        </div>
       </div>
       <div class="week-agenda">
         <p class="agenda-day">{{ selectedDayLabel }}</p>

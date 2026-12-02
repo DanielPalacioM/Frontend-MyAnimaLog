@@ -6,7 +6,6 @@
   min-height: 100%;
   display: flex;
   flex-direction: column;
-  padding-bottom: calc(110px + env(safe-area-inset-bottom)); // espacio para la tab bar
 }
 
 // HEADER
@@ -29,7 +28,7 @@
 }
 
 .timeline-title {
-  font-size: 22px;
+  font-size: clamp(18px, 5.6vw, 22px);
   font-weight: 700;
   color: #1a1a2e;
   margin: 0;
@@ -41,7 +40,7 @@
 .timeline-card-wrap {
   background: #fff;
   border-radius: 24px 24px 0 0;
-  padding: 20px 16px 32px;
+  padding: 20px 16px calc(var(--tab-space) + 16px); // el espacio del menú va dentro del blanco
   flex: 1;
   display: flex;
   flex-direction: column;

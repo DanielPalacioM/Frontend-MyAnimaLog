@@ -81,6 +81,15 @@ Para **publicar** (más adelante): ícono y pantalla de carga (`npx @capacitor/a
 
 ---
 
+## 3b. Cosas de Android que solo se confirman en un teléfono (2 dic)
+
+Se cambiaron en el código pero **no se pudieron probar aquí**; revisar en el APK de prueba:
+1. **Barras del sistema:** los botones de Android (atrás, inicio) ya no deben quedar encima del menú de abajo. Si en algún teléfono (Android 15 o superior) siguen encimados, es el `windowOptOutEdgeToEdgeEnforcement` del tema (`android/app/src/main/res/values/styles.xml`).
+2. **Letra del sistema:** con "Tamaño de fuente" grande en Ajustes, la app ya no debe agrandar el texto (se fija el zoom del WebView en 100 %; es una decisión: se pierde el aumento de letra por accesibilidad).
+3. **Teclado:** al escribir en el login o el registro, comprobar que el campo no queda tapado.
+4. **Sesión:** cerrar la app del todo y volver a abrirla: debe entrar directo al Inicio.
+5. **Inglés:** solo cubre login, registro, menú de abajo, perfil y accesos del Home; el resto sigue en español.
+
 ## 4. Decisiones del equipo (no son de código)
 
 - **Push y despliegue:** los commits de móvil y panel están en `dev` local, sin subir a GitHub.

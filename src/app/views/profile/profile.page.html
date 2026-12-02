@@ -15,7 +15,7 @@
     <button class="back-btn" (click)="router.navigate(['/home'])">
       <ion-icon name="arrow-back-outline"></ion-icon>
     </button>
-    <h1 class="profile-title">Profile</h1>
+    <h1 class="profile-title">{{ 'Perfil' | t }}</h1>
   </div>
 
   <div class="user-card">
@@ -38,72 +38,72 @@
   <!-- MENU SECTIONS -->
   <div class="menu-sections">
 
-    <p class="section-label">Account</p>
+    <p class="section-label">{{ 'Cuenta' | t }}</p>
     <div class="menu-card">
       <app-menu-item
         icon="assets/images/Profile/editProfileIcon.png"
-        label="Edit profile"
+        [label]="'Editar perfil' | t"
         (clicked)="goToUpdateProfile()">
       </app-menu-item>
       <app-menu-item
         icon="assets/images/Profile/sharedProfileIcon.png"
-        label="Shared profiles"
+        [label]="'Perfiles compartidos' | t"
         (clicked)="goToSharedProfiles()">
       </app-menu-item>
       <app-menu-item
         icon="assets/images/Profile/NotificationIcon.png"
-        label="Notifications"
+        [label]="'Notificaciones' | t"
         (clicked)="goToNotifications()">
       </app-menu-item>
       <app-menu-item
         icon="assets/images/Profile/LanguageIcon.png"
-        label="Language"
+        [label]="'Idioma' | t"
         [suffix]="selectedLanguage === 'en' ? 'English' : 'Español'"
         (clicked)="goToLanguage()">
       </app-menu-item>
       <app-menu-item
         icon="assets/images/Profile/LogOutIcon.png"
-        label="Log out"
+        [label]="'Cerrar sesión' | t"
         [isLogout]="true"
         (clicked)="onLogout()">
       </app-menu-item>
     </div>
 
-    <p class="section-label">Preferences</p>
+    <p class="section-label">{{ 'Preferencias' | t }}</p>
     <div class="menu-card">
       <app-menu-item
         icon="assets/images/Profile/AboutUsIcon.png"
-        label="About us"
+        [label]="'Sobre nosotros' | t"
         (clicked)="goToAboutUs()">
       </app-menu-item>
       <app-menu-item
         icon="assets/images/Profile/ThemeIcon.png"
-        label="Theme"
-        [suffix]="currentTheme === 'light' ? 'Light' : 'Dark'"
+        [label]="'Tema' | t"
+        [suffix]="(currentTheme === 'light' ? 'Claro' : 'Oscuro') | t"
         (clicked)="goToTheme()">
       </app-menu-item>
       <app-menu-item
         icon="assets/images/Profile/SocialMediaIcon.png"
-        label="Social media"
+        [label]="'Redes sociales' | t"
         (clicked)="goToSocialMedia()">
       </app-menu-item>
     </div>
 
-    <p class="section-label">Support</p>
+    <p class="section-label">{{ 'Soporte' | t }}</p>
     <div class="menu-card">
       <app-menu-item
         icon="assets/images/Profile/HelpCenterIcon.png"
-        label="Help Center"
+        [label]="'Centro de ayuda' | t"
         (clicked)="goToHelpCenter()">
       </app-menu-item>
       <app-menu-item
         icon="assets/images/Profile/BugsReport.png"
-        label="Bugs report"
+        [label]="'Reportar un error' | t"
         (clicked)="goToBugsReport()">
       </app-menu-item>
       <app-menu-item
         icon="assets/images/Profile/FeedBackIcon.png"
-        label="Feedback"
+        [label]="'Comentarios' | t"
         (clicked)="goToFeedback()">
       </app-menu-item>
     </div>

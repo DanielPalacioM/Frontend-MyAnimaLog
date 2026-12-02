@@ -50,9 +50,13 @@ export class AuthInterceptor implements HttpInterceptor {
     // Si el token está por vencer, se renueva antes de mandar la petición.
     if (this.auth.getRefreshToken() && this.auth.isTokenExpiringSoon()) {
       return this.auth.refreshSession().pipe(
-        catchError(() => {
-          this.auth.clearSession();
-          return throwError(() => new HttpErrorResponse({ status: 401, url: req.url }));
+        catchError((refreshErr) => {
+          // Solo se cierra la sesión si el servidor rechazó el refresh; sin red se conserva y se reintenta luego.
+          if (AuthService.isRefreshRejected(refreshErr)) {
+            this.auth.clearSession();
+            return throwError(() => new HttpErrorResponse({ status: 401, url: req.url }));
+          }
+          return throwError(() => refreshErr);
         }),
         switchMap(token => this.sendWithRetry(req, next, token, true))
       );
@@ -82,7 +86,7 @@ export class AuthInterceptor implements HttpInterceptor {
         return this.auth.refreshSession().pipe(
           catchError(refreshErr => {
             console.error('❌ No se pudo renovar la sesión', refreshErr);
-            this.auth.clearSession();
+            if (AuthService.isRefreshRejected(refreshErr)) this.auth.clearSession();
             return throwError(() => err);
           }),
           switchMap(newToken => next.handle(this.withToken(req, newToken)))

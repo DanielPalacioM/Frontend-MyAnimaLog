@@ -9,10 +9,10 @@
       <img
         class="tab-icon"
         [src]="'assets/images/footer-bar/' + tab.icon"
-        [alt]="tab.label" />
+        [alt]="tab.label | t" />
     </div>
 
-    <span class="tab-label">{{ tab.label }}</span>
+    <span class="tab-label">{{ tab.label | t }}</span>
 
   </div>
 </div>

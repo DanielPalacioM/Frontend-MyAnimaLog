@@ -1,4 +1,4 @@
-<div class="tour-overlay" #overlay *ngIf="open" [class.ready]="ready">
+<div class="tour-overlay" #overlay *ngIf="open" [class.ready]="ready" role="dialog" aria-modal="true" aria-label="Tutorial" (wheel)="$event.preventDefault()">
 
   <!-- Sin elemento que resaltar: fondo oscuro completo -->
   <div class="tour-backdrop" *ngIf="!spot || placement === 'center'"></div>
@@ -12,11 +12,12 @@
     [style.height.px]="spot.height">
   </div>
 
-  <div class="tour-bubble"
+  <div class="tour-bubble" #bubble
     *ngIf="current"
     [class.centered]="placement === 'center'"
     [style.top.px]="placement === 'bottom' ? bubbleTop : null"
-    [style.bottom.px]="placement === 'top' || placement === 'inside' ? bubbleBottom : null">
+    [style.bottom.px]="placement === 'top' || placement === 'inside' ? bubbleBottom : null"
+    [style.max-height.px]="bubbleMaxHeight">
 
     <span class="tour-arrow up" *ngIf="placement === 'bottom'" [style.left.px]="arrowLeft"></span>
     <span class="tour-arrow down" *ngIf="placement === 'top'" [style.left.px]="arrowLeft"></span>

@@ -15,7 +15,12 @@
   z-index: 9999;
   overflow: hidden;
   opacity: 0;
-  transition: opacity 0.25s ease;
+  transition: opacity 0.18s ease;
+  // El tutorial no se arrastra ni se desplaza: ningún gesto sobre él mueve la página de fondo.
+  touch-action: none;
+  overscroll-behavior: contain;
+  user-select: none;
+  -webkit-user-select: none;
 
   &.ready { opacity: 1; }
 }
@@ -32,7 +37,6 @@
   box-shadow:
     0 0 0 3px #f5a623,
     0 0 0 9999px rgba(15, 12, 40, 0.72);
-  transition: top 0.3s ease, left 0.3s ease, width 0.3s ease, height 0.3s ease;
   pointer-events: none;
 }
 
@@ -48,7 +52,8 @@
   padding: 14px 16px 12px;
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
   font-family: 'Actor', sans-serif;
-  transition: top 0.3s ease, bottom 0.3s ease;
+  display: flex;
+  flex-direction: column;
 
   &.centered {
     top: 50%;
@@ -107,7 +112,12 @@
   font-family: 'Jua', sans-serif;
 }
 
+// Si la burbuja no cabe entera, solo el texto se desplaza por dentro (la burbuja y su flecha no se mueven).
 .tour-text {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
   margin: 0;
   font-size: 13px;
   line-height: 1.45;

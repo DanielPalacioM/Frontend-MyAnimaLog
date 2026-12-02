@@ -149,7 +149,7 @@
     font-weight: 700;
     color: #fff;
     font-family: 'Actor', sans-serif;
-    text-transform: capitalize;
+    display: inline-block; &::first-letter { text-transform: uppercase; }
   }
 }
 
@@ -225,7 +225,7 @@
   font-size: 11px;
   color: rgba(255,255,255,0.6);
   font-family: 'Actor', sans-serif;
-  text-transform: capitalize;
+  display: inline-block; &::first-letter { text-transform: uppercase; }
 }
 
 .day-num {
@@ -278,7 +278,7 @@
   font-weight: 700;
   color: #1a1a2e;
   font-family: 'Actor', sans-serif;
-  text-transform: capitalize;
+  display: inline-block; &::first-letter { text-transform: uppercase; }
 }
 
 .events-list {

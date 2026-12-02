@@ -190,3 +190,42 @@ describe('semana deslizable y agenda del día', () => {
     expect(bath.queryParams).toEqual({ eventId: 'e1', petId: 'p1' });
   });
 });
+
+import { clampWeekDrag, fitGreetingTitle, shortGreetName, weekSwipeResult } from './home-today.util';
+
+describe('saludo y semana: ajustes de pantalla', () => {
+  it('el título baja de tamaño para nombres o idiomas largos y nunca pasa de 23 ni baja de 15', () => {
+    const corto = fitGreetingTitle('¡Hola, Ana! Qué bueno tenerte aquí', 200);
+    const largo = fitGreetingTitle('¡Buenas tardes, Maximiliano-Alexander! Qué bueno tenerte aquí', 140);
+    expect(corto).toBeLessThanOrEqual(23);
+    expect(largo).toBeLessThan(corto);
+    expect(largo).toBeGreaterThanOrEqual(15);
+    expect(fitGreetingTitle('x', 5000)).toBe(23);
+    expect(fitGreetingTitle('', 100)).toBe(23);
+  });
+
+  it('una palabra larga que no cabe baja el tamaño todo lo posible', () => {
+    expect(fitGreetingTitle('Supercalifragilisticoespialidoso', 120)).toBe(15);
+  });
+
+  it('el nombre del saludo se acorta con puntos suspensivos', () => {
+    expect(shortGreetName('Daniel')).toBe('Daniel');
+    expect(shortGreetName('  Maximiliano-Alexander-Jose-Manuel ')).toBe('Maximiliano-Alexa…');
+    expect(shortGreetName('')).toBe('');
+  });
+
+  it('deslizar la semana: pasa con más del 22 % o un arrastre rápido; si no, regresa', () => {
+    expect(weekSwipeResult(-100, 300, 0)).toBe(1);   // izquierda → siguiente
+    expect(weekSwipeResult(100, 300, 0)).toBe(-1);   // derecha → anterior
+    expect(weekSwipeResult(-30, 300, 0)).toBe(0);    // poco: regresa
+    expect(weekSwipeResult(-40, 300, -0.9)).toBe(1); // flick corto pero rápido
+    expect(weekSwipeResult(-10, 300, -0.9)).toBe(0); // casi no se movió
+    expect(weekSwipeResult(-200, 0, 0)).toBe(0);
+  });
+
+  it('el arrastre no pasa de la semana vecina', () => {
+    expect(clampWeekDrag(-500, 300)).toBe(-300);
+    expect(clampWeekDrag(500, 300)).toBe(300);
+    expect(clampWeekDrag(-120, 300)).toBe(-120);
+  });
+});

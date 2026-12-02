@@ -4,7 +4,6 @@
   min-height: 100%;
   display: flex;
   flex-direction: column;
-  padding-bottom: calc(110px + env(safe-area-inset-bottom)); // espacio para la tab bar
 }
 
 .mh-header {
@@ -73,12 +72,13 @@
 
 // TABS — inactivo solo texto, activo con ícono + texto
 .tab {
-  flex: 1;
+  flex: 1 1 0;
+  min-width: 0;            // deja que la etiqueta se recorte en vez de empujar a las demás pestañas
   padding: 7px 2px;
   border-radius: 8px;
   border: none;
   background: transparent;
-  font-size: 10px;
+  font-size: clamp(9px, 2.9vw, 11px);
   font-weight: 500;
   color: #888;
   cursor: pointer;
@@ -88,6 +88,8 @@
   align-items: center;
   gap: 3px;
   font-family: 'Actor', sans-serif;
+
+  span { max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
   .tab-icon { display: none; } // oculto cuando inactivo
 
@@ -115,7 +117,7 @@
 .mh-card {
   background: #fff;
   flex: 1;
-  padding: 12px 12px 20px;
+  padding: 12px 12px calc(var(--tab-space) + 16px); // el espacio del menú va dentro del blanco
 }
 
 .section {

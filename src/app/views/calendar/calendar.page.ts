@@ -96,7 +96,7 @@ export class CalendarPage implements OnInit {
   }
 
   private maybeStartTutorial(): void {
-    if (this.tourOpen || this.tutorialService.hasSeen('calendar')) return;
+    if (this.tourOpen || !this.tutorialService.shouldShow('calendar')) return;
     this.tourSteps = this.tutorialService.getSteps('calendar');
     this.tourOpen = true;
   }

@@ -9,7 +9,7 @@ $danger: #B3261E;
 
 .vet-light { --background: #ffffff; font-family: 'Actor', sans-serif; }
 
-.page-wrap { max-width: 480px; margin: 0 auto; padding: 44px 20px 140px; color: $text; }
+.page-wrap { max-width: 480px; margin: 0 auto; padding: max(44px, calc(env(safe-area-inset-top, 0px) + 16px)) 20px calc(var(--tab-space) + 24px); color: $text; }
 
 .page-head {
   display: flex; align-items: center; gap: 12px; margin-bottom: 14px;

@@ -2,7 +2,7 @@
 
 .appt { margin-bottom: 12px; display: grid; gap: 4px;
   header { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 4px; }
-  .when { font-weight: 700; font-size: 16px; text-transform: capitalize; }
+  .when { font-weight: 700; font-size: 16px; display: inline-block; &::first-letter { text-transform: uppercase; } }
   .what { margin: 0; font-size: 16px; }
   .where { margin: 0; color: #4a4860; font-size: 14px; }
   .meta { margin: 0; color: #6b6b80; font-size: 13px; }

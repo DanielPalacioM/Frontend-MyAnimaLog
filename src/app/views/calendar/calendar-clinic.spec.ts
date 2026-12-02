@@ -24,7 +24,7 @@ describe('CalendarPage · citas con la clínica', () => {
         { provide: Router, useValue: { navigate, navigateByUrl: () => {} } },
         { provide: PetService, useValue: { getPets: () => of([{ id: 'p1', name: 'Leo' }]) } },
         { provide: CalendarService, useValue: { getAllUserEvents: () => of([]), deleteEvent: () => of(null) } },
-        { provide: TutorialService, useValue: { hasSeen: () => true, getSteps: () => [], markSeen: () => {} } },
+        { provide: TutorialService, useValue: { hasSeen: () => true, shouldShow: () => false, getSteps: () => [], markSeen: () => {} } },
         { provide: AppointmentService, useValue: { getMine: () => clinic } },
       ],
     });

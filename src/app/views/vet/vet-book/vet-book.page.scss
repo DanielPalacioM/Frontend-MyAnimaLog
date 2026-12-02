@@ -27,7 +27,7 @@
   &:disabled { opacity: .3; cursor: default; } }
 .day { flex: 1; height: 62px; border-radius: 14px; border: 1.5px solid #E4E2F4; background: #fff; color: #1a1a2e; font-family: 'Actor', sans-serif;
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; cursor: pointer; padding: 0;
-  small { font-size: 12px; text-transform: capitalize; color: #6b6b80; } strong { font-size: 20px; }
+  small { font-size: 12px; display: inline-block; &::first-letter { text-transform: uppercase; } color: #6b6b80; } strong { font-size: 20px; }
   &.on { background: #4037BE; border-color: #4037BE; color: #fff; small { color: #dcd9ff; } }
   &.off:not(.on) { background: #F5F5F8; color: #a0a0b0; small { color: #a0a0b0; } } }
 .slots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }

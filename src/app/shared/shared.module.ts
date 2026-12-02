@@ -16,6 +16,7 @@ import { BottomSheetComponent } from './components/bottom-sheet/bottom-sheet.com
 import { LanguageSelectorComponent } from './components/language-selector/language-selector.component';
 import { NotificationCardComponent } from './components/notification-card/notification-card.component';
 import { DatePipe } from '@angular/common';
+import { I18nModule } from '../i18n/i18n';
 import { PetCalendarComponent } from './components/pet-calendar/pet-calendar.component';
 import { MedicalHistoryCardComponent } from './components/medical-history-card/medical-history-card.component';
 import { PetStatsCardComponent } from './components/pet-stats-card/pet-stats-card.component';
@@ -76,12 +77,14 @@ import { ImgFallbackDirective } from './directives/img-fallback.directive';
     MascotComponent
   ],
   imports: [
+    I18nModule,
     CommonModule,
     FormsModule,
     IonicModule,
     RouterModule,
   ],
   exports: [
+    I18nModule,
     ImgFallbackDirective,
     DatePickerFieldComponent,
     VisitPickerFieldComponent,

@@ -29,35 +29,35 @@ export class TabBarComponent {
   readonly tabs: TabDef[] = [
   {
     key: 'home',
-    label: 'Home',
+    label: 'Inicio',
     icon: 'Home.png',
     activeIcon: 'Home.png',
     route: '/home'
   },
   {
     key: 'shared-profile',
-    label: 'Shared',
+    label: 'Compartidos',
     icon: 'SharedProfile.png',
     activeIcon: 'SharedProfile.png',
     route: '/shared-profiles'
   },
   {
     key: 'pet-profile',
-    label: 'Pet Profile',
+    label: 'Mascota',
     icon: 'PetProfile.png',
     activeIcon: 'PetProfile.png',
     route: '/pet-profile'
   },
   {
     key: 'calendar',
-    label: 'Calendar',
+    label: 'Calendario',
     icon: 'Calendar.png',
     activeIcon: 'Calendar.png',
     route: '/calendar'
   },
   {
     key: 'veterinary',
-    label: 'Vet',
+    label: 'Veterinaria',
     icon: 'Veterinary.png',
     activeIcon: 'Veterinary.png',
     route: '/vet'

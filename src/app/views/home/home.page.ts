@@ -21,7 +21,7 @@ import { displayName } from 'src/app/shared/utils/user-identity.util';
 import { LinkedVet } from 'src/app/models/veterinary.model';
 import {
   AgendaEntry, GreetingView, PetChip, PreventionLite, TodayItem, VaccineLite, WeekDay, agendaEntries, buildGreeting, buildTodayItems, dayTitle,
-  petChip, petLine, todayKey, weekDays, weekTitle,
+  clampWeekDrag, petChip, petLine, todayKey, weekDays, weekSwipeResult, weekTitle,
 } from 'src/app/shared/utils/home-today.util';
 
 @Component({
@@ -64,13 +64,19 @@ export class HomePage implements OnInit, AfterViewInit, OnDestroy {
   /** Semana que se ve (0 = esta), día elegido y la agenda de todas las semanas cargadas. */
   weekOffset = 0;
   selectedDay = todayKey();
-  weekAnim: 'next' | 'prev' | '' = '';
+  /** Las tres semanas que se dibujan lado a lado: [anterior, actual, siguiente]. */
+  weekPanes: WeekDay[][] = [-1, 0, 1].map(d => weekDays(new Date(), [], [], d));
+  /** Cuánto se arrastró la semana con el dedo (px). */
+  weekDragX = 0;
+  /** Animación al soltar (volver o pasar a la otra semana). */
+  weekSettle = false;
+  private weekDrag: { id: number; x: number; y: number; t: number; lastX: number; lastT: number; v: number; lock: 'h' | 'v' | null; width: number } | null = null;
+  private weekCommitTimer?: ReturnType<typeof setTimeout>;
+  @ViewChild('weekViewport') weekViewportRef?: ElementRef<HTMLDivElement>;
   pressDay = '';
   private agenda: AgendaEntry[] = [];
   private apptDates: string[] = [];
   private eventDates: string[] = [];
-  private touchX = 0;
-  private touchY = 0;
   private pressTimer?: ReturnType<typeof setTimeout>;
   /** Tras mantener presionado o deslizar, el "click" que sigue no debe elegir un día. */
   private swallowClick = false;
@@ -85,6 +91,8 @@ export class HomePage implements OnInit, AfterViewInit, OnDestroy {
 
   private touchStartX = 0;
   private containerWidth = 300; // fallback, se actualiza en runtime
+  private profileLoaded = false;
+  private petsLoaded = false;
   currentTranslateX = 0; // en porcentaje del ancho del contenedor
   isDragging = false;
   cardTransition = 'none';
@@ -151,14 +159,16 @@ export class HomePage implements OnInit, AfterViewInit, OnDestroy {
    * se explica la tarjeta de la mascota (una sola vez).
    */
   private maybeStartTutorial() {
+    // Hace falta saber si la cuenta es nueva (perfil) y si ya tiene mascotas (lista) antes de decidir qué mostrar.
+    if (!this.profileLoaded || !this.petsLoaded) return;
     if (this.tourOpen || this.galleryOpen) return;
 
     const keys: TutorialKey[] = [];
-    if (!this.tutorialService.hasSeen('home-general')) {
+    if (this.tutorialService.shouldShow('home-general')) {
       keys.push('home-general');
       if (!this.hasPets) keys.push('home-no-pets');
     }
-    if (this.hasPets && !this.tutorialService.hasSeen('home-pets')) {
+    if (this.hasPets && this.tutorialService.shouldShow('home-pets')) {
       keys.push('home-pets');
     }
     if (keys.length) this.startTour(keys);
@@ -217,6 +227,9 @@ export class HomePage implements OnInit, AfterViewInit, OnDestroy {
   loadUserData() {
     this.profileService.getProfile().subscribe({
       next: (profile) => {
+        this.tutorialService.rememberAccount(profile.createdAt);
+        this.profileLoaded = true;
+        this.maybeStartTutorial();
         this.username = profile.username;
         // Saludo con el primer nombre si tiene nombre completo (si no, el username).
         this.greetName = (displayName(profile) || "").split(" ")[0];
@@ -227,6 +240,8 @@ export class HomePage implements OnInit, AfterViewInit, OnDestroy {
       },
       error: (err) => {
         console.error(err);
+        // Sin perfil no se sabe si la cuenta es nueva: no se muestra el tutorial por las dudas.
+        this.profileLoaded = true;
       }
     });
   }
@@ -251,6 +266,7 @@ export class HomePage implements OnInit, AfterViewInit, OnDestroy {
         if (this.currentPetIndex >= this.pets.length) {
           this.currentPetIndex = 0;
         }
+        this.petsLoaded = true;
         this.maybeStartTutorial();
       },
       error: (err) => {
@@ -258,7 +274,7 @@ export class HomePage implements OnInit, AfterViewInit, OnDestroy {
         this.pets = [];
         this.hasPets = false;
         this.loadToday();
-        this.maybeStartTutorial();
+        // Si la lista no cargó (sin red) no se sabe si tiene mascotas: no se arranca el tutorial.
       }
     });
   }
@@ -374,30 +390,125 @@ export class HomePage implements OnInit, AfterViewInit, OnDestroy {
   // ---------------------------------------------------------------- Semana
 
   private refreshWeek(): void {
-    this.week = weekDays(new Date(), this.apptDates, this.eventDates, this.weekOffset);
+    const now = new Date();
+    this.week = weekDays(now, this.apptDates, this.eventDates, this.weekOffset);
+    this.weekPanes = [-1, 0, 1].map(d => d === 0 ? this.week : weekDays(now, this.apptDates, this.eventDates, this.weekOffset + d));
+  }
+
+  /** La del medio es la visible: -33.33% del carril (3 semanas) + lo que se arrastró. */
+  get weekTransform(): string {
+    return `translate3d(calc(-33.3333% + ${this.weekDragX}px), 0, 0)`;
   }
 
   get weekLabel(): string { return weekTitle(this.week, this.weekOffset); }
   get selectedDayLabel(): string { return dayTitle(this.selectedDay, new Date()); }
   get dayEntries(): AgendaEntry[] { return this.agenda.filter(e => e.dateKey === this.selectedDay); }
 
+  /** Pasa a la semana vecina con la misma animación del arrastre (flechas del encabezado). */
   shiftWeek(dir: 1 | -1): void {
-    this.weekOffset += dir;
-    this.refreshWeek();
-    // En la semana actual queda elegido hoy; en otra, el lunes.
-    this.selectedDay = this.weekOffset === 0 ? todayKey() : this.week[0].key;
-    this.weekAnim = '';
-    setTimeout(() => (this.weekAnim = dir > 0 ? 'next' : 'prev'));
+    this.commitWeekNow();
+    this.slideWeek(dir, this.weekWidth());
   }
 
   goToday(): void {
-    const dir = this.weekOffset > 0 ? 'prev' : 'next';
     this.selectedDay = todayKey();
     if (this.weekOffset === 0) return;
-    this.weekOffset = 0;
+    this.commitWeekNow();
+    const dir: 1 | -1 = this.weekOffset > 0 ? -1 : 1;
+    this.slideWeek(dir, this.weekWidth(), 0);
+  }
+
+  private weekWidth(): number {
+    return this.weekViewportRef?.nativeElement.clientWidth || 300;
+  }
+
+  /** Anima hasta la semana vecina y, al terminar, cambia los datos sin que se note (el carril vuelve al centro). */
+  private slideWeek(dir: 1 | -1, width: number, toOffset?: number): void {
+    this.weekSettle = true;
+    this.weekDragX = -dir * width;
+    clearTimeout(this.weekCommitTimer);
+    this.weekCommitTimer = setTimeout(() => this.finishSlide(dir, toOffset), 270);
+  }
+
+  private finishSlide(dir: 1 | -1, toOffset?: number): void {
+    this.weekSettle = false;
+    this.weekOffset = toOffset ?? this.weekOffset + dir;
     this.refreshWeek();
-    this.weekAnim = '';
-    setTimeout(() => (this.weekAnim = dir));
+    this.weekDragX = 0;
+    // En la semana actual queda elegido hoy; en otra, el lunes.
+    this.selectedDay = this.weekOffset === 0 ? todayKey() : this.week[0].key;
+  }
+
+  /** Si todavía hay una animación en curso, se termina ya (para que el siguiente gesto parta de una semana quieta). */
+  private commitWeekNow(): void {
+    if (!this.weekCommitTimer) return;
+    clearTimeout(this.weekCommitTimer);
+    this.weekCommitTimer = undefined;
+    if (this.weekDragX !== 0) {
+      const dir: 1 | -1 = this.weekDragX < 0 ? 1 : -1;
+      this.finishSlide(dir);
+    }
+    this.weekSettle = false;
+  }
+
+  // ---- Arrastre de la semana (como el carrusel de mascotas: sigue al dedo y, si no se pasa, regresa)
+
+  onWeekDragStart(ev: PointerEvent): void {
+    if (ev.pointerType === 'mouse' && ev.button !== 0) return;
+    this.commitWeekNow();
+    const now = performance.now();
+    this.weekDrag = { id: ev.pointerId, x: ev.clientX, y: ev.clientY, t: now, lastX: ev.clientX, lastT: now, v: 0, lock: null, width: this.weekWidth() };
+  }
+
+  onWeekDragMove(ev: PointerEvent): void {
+    const d = this.weekDrag;
+    if (!d || ev.pointerId !== d.id) return;
+    const dx = ev.clientX - d.x, dy = ev.clientY - d.y;
+    if (!d.lock) {
+      if (Math.abs(dx) < 6 && Math.abs(dy) < 6) return;
+      d.lock = Math.abs(dx) > Math.abs(dy) * 1.2 ? 'h' : 'v';
+      if (d.lock === 'h') {
+        // Es un deslizamiento: ya no es un toque largo ni un toque en un día.
+        this.onWeekPressEnd();
+        try { this.weekViewportRef?.nativeElement.setPointerCapture(ev.pointerId); } catch { /* sin captura */ }
+      }
+    }
+    if (d.lock !== 'h') return;
+    const now = performance.now();
+    if (now - d.lastT > 0) d.v = (ev.clientX - d.lastX) / (now - d.lastT);
+    d.lastX = ev.clientX; d.lastT = now;
+    this.weekSettle = false;
+    this.weekDragX = clampWeekDrag(dx, d.width);
+  }
+
+  onWeekDragEnd(ev: PointerEvent): void {
+    const d = this.weekDrag;
+    if (!d || ev.pointerId !== d.id) return;
+    this.weekDrag = null;
+    if (d.lock !== 'h') return;
+    // El toque que sigue a un arrastre no debe elegir un día.
+    this.swallowClick = true;
+    setTimeout(() => (this.swallowClick = false), 350);
+    const result = weekSwipeResult(this.weekDragX, d.width, d.v);
+    if (result === 0) {
+      // No llegó a pasar: regresa sola.
+      this.weekSettle = true;
+      this.weekDragX = 0;
+      clearTimeout(this.weekCommitTimer);
+      this.weekCommitTimer = setTimeout(() => { this.weekSettle = false; this.weekCommitTimer = undefined; }, 270);
+      return;
+    }
+    this.slideWeek(result, d.width);
+  }
+
+  onWeekDragCancel(): void {
+    const d = this.weekDrag;
+    this.weekDrag = null;
+    if (d?.lock === 'h') {
+      this.weekSettle = true;
+      this.weekDragX = 0;
+      setTimeout(() => (this.weekSettle = false), 270);
+    }
   }
 
   pickWeekDay(key: string): void {
@@ -413,21 +524,6 @@ export class HomePage implements OnInit, AfterViewInit, OnDestroy {
   /** Abre el calendario en el día elegido (o el que se mantuvo presionado). */
   openCalendar(day?: string): void {
     this.router.navigate(['/calendar'], { queryParams: { date: day || this.selectedDay } });
-  }
-
-  onWeekTouchStart(ev: TouchEvent): void {
-    const t = ev.touches[0]; this.touchX = t.clientX; this.touchY = t.clientY;
-  }
-
-  onWeekTouchEnd(ev: TouchEvent): void {
-    const t = ev.changedTouches[0];
-    const dx = t.clientX - this.touchX, dy = t.clientY - this.touchY;
-    if (Math.abs(dx) > 50 && Math.abs(dy) < 40) {
-      this.onWeekPressEnd();
-      this.swallowClick = true;
-      setTimeout(() => (this.swallowClick = false), 400);
-      this.shiftWeek(dx < 0 ? 1 : -1);
-    }
   }
 
   onWeekPressStart(ev: PointerEvent): void {

@@ -216,4 +216,21 @@ export class AuthService {
   isLoggedIn(): boolean {
     return !!this.getToken();
   }
+
+  /**
+   * Hay sesión guardada en el dispositivo (token o refresh token). Es lo que decide si se abre el Home directo o el login:
+   * aunque el token ya haya vencido, el refresh token lo renueva solo en la primera petición.
+   */
+  hasSession(): boolean {
+    return !!(this.getToken() || this.getRefreshToken());
+  }
+
+  /**
+   * El servidor rechazó el refresh token (vencido, ya usado o revocado): ahí sí se cierra la sesión.
+   * Un fallo de red, un 5xx o un 503 por arranque en frío NO cierran la sesión: se vuelve a intentar después.
+   */
+  static isRefreshRejected(err: unknown): boolean {
+    const status = (err as { status?: number } | null)?.status;
+    return status === 400 || status === 401 || status === 403;
+  }
 }

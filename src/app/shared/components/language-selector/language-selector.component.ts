@@ -9,7 +9,7 @@ import { IonIcon } from "@ionic/angular/standalone";
 })
 export class LanguageSelectorComponent {
   @Input() isOpen: boolean = false;
-  @Input() selectedLanguage: string = 'en';
+  @Input() selectedLanguage: string = 'es';
   @Output() languageSelected = new EventEmitter<string>();
   @Output() closed = new EventEmitter<void>();
 

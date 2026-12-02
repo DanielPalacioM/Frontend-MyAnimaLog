@@ -473,7 +473,7 @@ export class MapsPage implements AfterViewInit, OnDestroy {
   // ---------- Tutorial ----------
 
   private maybeStartTutorial(): void {
-    if (this.tourOpen || this.tutorialService.hasSeen('maps')) return;
+    if (this.tourOpen || !this.tutorialService.shouldShow('maps')) return;
     this.zone.run(() => {
       this.tourSteps = this.tutorialService.getSteps('maps');
       this.tourOpen = true;

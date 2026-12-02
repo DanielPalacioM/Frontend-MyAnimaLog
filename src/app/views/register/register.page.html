@@ -8,21 +8,20 @@
 
   <!-- ✅ Botón home FUERA del register-container -->
   <button class="home-btn" type="button" (click)="goToLogin()">
-    <img src="../../../assets/images/home.png" alt="home">
+    <img src="../../../assets/images/home.png" alt="Volver al inicio de sesión">
   </button>
 
   <div class="register-container">
 
     <!-- Texto -->
     <p class="intro-text">
-      In our application we ensure the<br>
-      comfort and care of your pet
+      {{ 'En nuestra aplicación cuidamos la comodidad y el bienestar de tu mascota' | t }}
     </p>
 
     <!-- Animales encima de la tarjeta -->
     <div class="animals">
-      <img src="../../../assets/images/cat register.png" class="cat-img" alt="cat">
-      <img src="../../../assets/images/loro register.png" class="parrot-img" alt="parrot">
+      <img src="../../../assets/images/cat register.png" class="cat-img" alt="Gato">
+      <img src="../../../assets/images/loro register.png" class="parrot-img" alt="Loro">
     </div>
 
     <!-- Caja blanca donde van los inputs -->
@@ -30,28 +29,28 @@
       <form>
 
         <div class="pill white">
-          <input type="text" placeholder="Username" [(ngModel)]="username" name="username">
+          <input type="text" [placeholder]="'Nombre de usuario' | t" [(ngModel)]="username" name="username">
         </div>
 
         <div class="pill white">
-          <input type="text" placeholder="Nombre completo (opcional)" [(ngModel)]="fullName" name="fullName" maxlength="100" autocomplete="name">
+          <input type="text" [placeholder]="'Nombre completo (opcional)' | t" [(ngModel)]="fullName" name="fullName" maxlength="100" autocomplete="name">
         </div>
 
         <div class="pill white">
-          <input type="email" placeholder="Email" [(ngModel)]="email" name="email">
+          <input type="email" [placeholder]="'Correo electrónico' | t" [(ngModel)]="email" name="email">
         </div>
 
         <div class="pill white">
-          <input type="tel" placeholder="Teléfono (opcional)" [(ngModel)]="phone" name="phone" maxlength="20" autocomplete="tel" inputmode="tel">
+          <input type="tel" [placeholder]="'Teléfono (opcional)' | t" [(ngModel)]="phone" name="phone" maxlength="20" autocomplete="tel" inputmode="tel">
         </div>
 
         <div class="pill white">
-          <input [type]="passwordVisible ? 'text' : 'password'" placeholder="Password" [(ngModel)]="password" name="password">
-          <button type="button" class="eye" (click)="togglePassword()"></button>
+          <input [type]="passwordVisible ? 'text' : 'password'" [placeholder]="'Contraseña' | t" [(ngModel)]="password" name="password">
+          <button type="button" class="eye" [attr.aria-label]="'Mostrar u ocultar la contraseña' | t" (click)="togglePassword()"></button>
         </div>
 
         <button class="btn-register" type="button" (click)="onRegister()">
-          Register
+          {{ 'Registrarme' | t }}
         </button>
 
       </form>

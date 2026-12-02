@@ -6,6 +6,7 @@ import { ProfileService } from 'src/app/services/ProfileService/profile';
 import { UpdateUsernameModalComponent } from 'src/app/shared/components/update-username-modal/update-username-modal.component';
 import { jwtDecode } from 'jwt-decode';
 import { displayName, formatPhone } from 'src/app/shared/utils/user-identity.util';
+import { I18nService, Lang } from 'src/app/i18n/i18n';
 
 @Component({
   selector: 'app-profile',
@@ -30,7 +31,7 @@ export class ProfilePage implements OnInit {
   }
   profileImage: string = 'assets/images/Profile/ImageUser.png';;
   showLanguage: boolean = false;
-  selectedLanguage: string = 'en';
+  selectedLanguage: string = 'es';
   showThemeConfirm: boolean = false;
   currentTheme: string = 'light';
 
@@ -38,12 +39,13 @@ export class ProfilePage implements OnInit {
     public router: Router,
     private authService: AuthService,
     private profileService: ProfileService,
-    private modalController: ModalController
+    private modalController: ModalController,
+    private i18n: I18nService
   ) {}
 
   ngOnInit() {
 
-  this.selectedLanguage = localStorage.getItem('language') || 'en';
+  this.selectedLanguage = this.i18n.lang;
   this.currentTheme = localStorage.getItem('theme') || 'light';
 }
 
@@ -152,9 +154,10 @@ export class ProfilePage implements OnInit {
   goToLanguage()  { this.showLanguage = true; }
   closeLanguage() { this.showLanguage = false; }
   selectLanguage(lang: string) {
-    this.selectedLanguage = lang;
-    localStorage.setItem('language', lang);
-    setTimeout(() => this.closeLanguage(), 300);
+    this.selectedLanguage = lang === 'en' ? 'en' : 'es';
+    this.closeLanguage();
+    // Guarda el idioma y recarga para que toda la app lo use.
+    this.i18n.set(this.selectedLanguage as Lang);
   }
 
   // theme

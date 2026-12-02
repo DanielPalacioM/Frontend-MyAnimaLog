@@ -37,19 +37,19 @@ export class RecoverPasswordPage implements OnInit {
   async submitReset() {
     
     if (!this.email || this.email.trim() === '') {
-      await this.showAlert('Error', 'Please enter your email address');
+      await this.showAlert('Error', 'Escribe tu correo electrónico.');
       return;
     }
 
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailRegex.test(this.email)) {
-      await this.showAlert('Error', 'Please enter a valid email address');
+      await this.showAlert('Error', 'Escribe un correo electrónico válido.');
       return;
     }
 
     
     const loading = await this.loadingController.create({
-      message: 'Sending reset link...',
+      message: 'Enviando el enlace...',
       spinner: 'crescent'
     });
     await loading.present();
@@ -58,21 +58,21 @@ export class RecoverPasswordPage implements OnInit {
     this.authService.requestPasswordReset(this.email).subscribe({
       next: async (response) => {
         await loading.dismiss();
-        console.log('✅ Reset link sent:', response);
+        console.log('✅ Enlace de recuperación enviado:', response);
         
         await this.showAlert(
-          'Success!', 
-          'If an account exists with this email, you will receive a password reset link shortly.',
+          '¡Listo!',
+          'Si existe una cuenta con ese correo, te llegará en unos minutos un enlace para cambiar tu contraseña.',
           true
         );
       },
       error: async (error) => {
         await loading.dismiss();
-        console.error('❌ Error sending reset email:', error);
+        console.error('❌ Error enviando el correo de recuperación:', error);
         
         await this.showAlert(
           'Error', 
-          'Failed to send reset link. Please try again.'
+          'No pudimos enviar el enlace. Inténtalo de nuevo.'
         );
       }
     });

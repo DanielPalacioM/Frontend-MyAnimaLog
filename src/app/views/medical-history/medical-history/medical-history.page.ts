@@ -96,7 +96,7 @@ export class MedicalHistoryPage implements OnInit {
   }
 
   private maybeStartTutorial(): void {
-    if (this.tourOpen || this.tutorialService.hasSeen('medical-history')) return;
+    if (this.tourOpen || !this.tutorialService.shouldShow('medical-history')) return;
     this.tourSteps = this.tutorialService.getSteps('medical-history');
     this.tourOpen = true;
   }

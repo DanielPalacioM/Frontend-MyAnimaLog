@@ -1,67 +1,73 @@
-<ion-content fullscreen>
+<ion-content [fullscreen]="true" class="login-content">
   <!-- fondo con olas -->
-  <div class="bg">
+  <div class="bg" aria-hidden="true">
     <div class="wave top"></div>
     <div class="wave bottom"></div>
   </div>
 
-  <div class="login-container">
-    <h1 class="title">MyAnimalog</h1>
+  <!-- Todo el login va en el centro de la pantalla, en cualquier tamaño de celular -->
+  <main class="login">
+    <div class="login-box">
+      <h1 class="title">MyAnimaLog</h1>
 
-    <div class="hero">
-      <img class="dog-img" src="../../../assets/images/login dog.png" alt="dog">
+      <img class="dog-img" src="assets/images/login dog.png" alt="Perrito de MyAnimaLog">
+
+      <form class="form" (ngSubmit)="onLogin()" novalidate>
+        <div class="pill">
+          <input
+            type="email"
+            inputmode="email"
+            autocomplete="username"
+            autocapitalize="none"
+            spellcheck="false"
+            [placeholder]="'Correo electrónico' | t"
+            [attr.aria-label]="'Correo electrónico' | t"
+            [(ngModel)]="email"
+            name="email" />
+        </div>
+
+        <div class="pill">
+          <input
+            [type]="passwordVisible ? 'text' : 'password'"
+            autocomplete="current-password"
+            [placeholder]="'Contraseña' | t"
+            [attr.aria-label]="'Contraseña' | t"
+            [(ngModel)]="password"
+            name="password" />
+
+          <button
+            type="button"
+            class="eye"
+            [attr.aria-label]="'Mostrar u ocultar la contraseña' | t"
+            [attr.aria-pressed]="passwordVisible"
+            (click)="togglePassword()">
+          </button>
+        </div>
+
+        <a class="forgot" role="button" tabindex="0" (click)="GoToRecoverPassword()" (keydown.enter)="GoToRecoverPassword()">{{ '¿Olvidaste tu contraseña?' | t }}</a>
+
+        <button type="submit" class="btn-signup">{{ 'Iniciar sesión' | t }}</button>
+
+        <div class="divider"><span>{{ 'O continúa con' | t }}</span></div>
+
+        <div class="socials">
+          <div class="social">
+            <button type="button" class="social-btn gmail-btn" [class.loading]="googleLoading" [attr.aria-label]="'Continuar con Google' | t" (click)="onGoogleButtonClick()">
+              <img src="assets/images/google.png" alt="" />
+            </button>
+            <small>Google</small>
+          </div>
+
+          <div class="social">
+            <button type="button" class="social-btn register-btn" [attr.aria-label]="'Crear una cuenta' | t" (click)="goToRegister()">
+              <img src="assets/images/logo app.png" alt="" />
+            </button>
+            <small>{{ 'Crear cuenta' | t }}</small>
+          </div>
+        </div>
+      </form>
     </div>
-
-    <form class="form">
-      <!-- Email (cambiado de Username) -->
-      <div class="pill">
-        <input 
-          type="email" 
-          placeholder="Email" 
-          [(ngModel)]="email" 
-          name="email"/>
-      </div>
-
-      <!-- Password con toggle -->
-      <div class="pill">
-        <input 
-          [type]="passwordVisible ? 'text' : 'password'" 
-          placeholder="Password" 
-          [(ngModel)]="password" 
-          name="password"/>
-        
-        <button 
-          type="button" 
-          class="eye" 
-          aria-label="toggle password" 
-          (click)="togglePassword()">
-        </button>
-      </div>
-
-      <a class="forgot" (click)="GoToRecoverPassword()">Forgot password</a>
-
-      <button 
-        type="button" 
-        class="btn-signup"
-        (click)="onLogin()">
-        Sign In
-      </button>
-
-      <div class="divider"><span>Or Sign With</span></div>
-
-      <div class="socials">
-  <div class="gmail-btn-wrapper">
-    <button type="button" class="gmail-btn" [class.loading]="googleLoading" (click)="onGoogleButtonClick()">
-      <img src="../../../assets/images/google.png" alt="gm" />
-    </button>
-  </div>
-
-  <button type="button" class="register-btn" (click)="goToRegister()">
-    <img src="../../../assets/images/logo app.png" alt="dog icon" />
-  </button>
-</div>
-    </form>
-  </div>
+  </main>
 
   <!-- Respaldo: solo aparece si Google no pudo mostrar el selector flotante de cuentas -->
   <app-bottom-sheet

@@ -406,7 +406,7 @@
 }
 .today-more { margin: 0; font-size: 12px; color: #6b6b80; text-align: center; }
 
-.week-link { border: none; background: none; color: #4037BE; font-family: 'Actor', sans-serif; font-size: 13px; display: flex; align-items: center; gap: 2px; padding: 0; cursor: pointer; }
+.week-link { flex-shrink: 0; white-space: nowrap; border: none; background: none; color: #4037BE; font-family: 'Actor', sans-serif; font-size: clamp(12px, 3.4vw, 13px); display: flex; align-items: center; gap: 2px; padding: 0; cursor: pointer; }
 .week-days { display: flex; justify-content: space-between; }
 .week-day {
   display: flex; flex-direction: column; align-items: center; gap: 4px; border: none; background: none; padding: 0; cursor: pointer; font-family: 'Actor', sans-serif;
@@ -469,16 +469,17 @@
 
 /* Semana deslizable + agenda del día */
 .week-card { touch-action: pan-y; user-select: none; -webkit-user-select: none; }
-.week-head .week-title { border: none; background: none; padding: 0 2px; font-family: 'Jua', sans-serif; font-size: 18px; color: #1a1a2e; cursor: pointer; white-space: nowrap; }
+.week-head .week-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; border: none; background: none; padding: 0 2px; font-family: 'Jua', sans-serif; font-size: clamp(15px, 4.6vw, 18px); color: #1a1a2e; cursor: pointer; white-space: nowrap; }
 .week-nav { width: 28px; height: 28px; border: none; border-radius: 50%; background: #F1F0FB; color: #4037BE; display: flex; align-items: center; justify-content: center; padding: 0; font-size: 16px; cursor: pointer; flex-shrink: 0; }
 .week-grow { flex: 1; }
 .week-head { justify-content: flex-start; gap: 6px; }
 .week-day.selected:not(.today) .num { box-shadow: inset 0 0 0 2px #4037BE; color: #4037BE; }
-.week-days.anim-next { animation: weekNext .28s ease-out; }
-.week-days.anim-prev { animation: weekPrev .28s ease-out; }
-@keyframes weekNext { from { transform: translateX(24px); opacity: 0; } to { transform: none; opacity: 1; } }
-@keyframes weekPrev { from { transform: translateX(-24px); opacity: 0; } to { transform: none; opacity: 1; } }
-@media (prefers-reduced-motion: reduce) { .week-days.anim-next, .week-days.anim-prev { animation: none; } }
+/* Semana deslizable: tres semanas lado a lado (anterior, actual, siguiente); se ve la del medio. */
+.week-viewport { overflow: hidden; touch-action: pan-y; margin: 0 -2px; padding: 0 2px; }
+.week-track { display: flex; width: 300%; will-change: transform; }
+.week-track.settle { transition: transform .26s cubic-bezier(.22, .8, .3, 1); }
+.week-track .week-days { flex: 0 0 33.3333%; width: 33.3333%; }
+@media (prefers-reduced-motion: reduce) { .week-track.settle { transition: none; } }
 .week-agenda { display: flex; flex-direction: column; gap: 6px; border-top: 1px solid #EEEDF7; padding-top: 10px; }
 .agenda-day { margin: 0; font-size: 13px; font-weight: 700; color: #1a1a2e; }
 .agenda-item { display: flex; align-items: center; gap: 10px; width: 100%; border: none; border-radius: 12px; padding: 8px 10px; background: #F7F6FF; text-align: left; cursor: pointer; font-family: 'Actor', sans-serif; color: #6b6b80; font-size: 16px;

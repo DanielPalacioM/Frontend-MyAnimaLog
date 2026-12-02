@@ -1,5 +1,5 @@
-import { Component, EventEmitter, Input, OnDestroy, Output, ViewChild } from '@angular/core';
-import { GreetingView } from 'src/app/shared/utils/home-today.util';
+import { AfterViewInit, Component, ElementRef, EventEmitter, HostListener, Input, OnChanges, OnDestroy, Output, ViewChild } from '@angular/core';
+import { GreetingView, fitGreetingTitle } from 'src/app/shared/utils/home-today.util';
 import { SAY_MS, mascotReaction } from 'src/app/shared/utils/mascot-talk.util';
 import { MascotComponent } from '../mascot/mascot.component';
 
@@ -20,7 +20,7 @@ import { MascotComponent } from '../mascot/mascot.component';
 
       <div class="texts">
         <p class="date">{{ view.date }}</p>
-        <h2 class="title">{{ view.title }}</h2>
+        <h2 class="title" [style.font-size.px]="titleSize">{{ view.title }}</h2>
         <p class="line">{{ view.line }}</p>
         <button type="button" class="cta" *ngIf="view.cta" (click)="action.emit(view.cta)">{{ view.cta.label }}</button>
         <span class="chip" *ngIf="view.chip && !view.cta">{{ view.chip }}</span>
@@ -38,7 +38,7 @@ import { MascotComponent } from '../mascot/mascot.component';
     :host { display: block; }
     .greet {
       position: relative; overflow: hidden; display: flex; align-items: flex-end; min-height: 184px; border-radius: 22px;
-      padding: 18px 0 0 18px; font-family: 'Actor', sans-serif; color: #1a1a2e;
+      padding: 18px 0 0 clamp(12px, 4vw, 18px); font-family: 'Actor', sans-serif; color: #1a1a2e;
       background: linear-gradient(135deg, #FFC970, #F5A623);
     }
     .mood-morning { background: linear-gradient(135deg, #FFF1DA, #FFB84F); }
@@ -47,24 +47,24 @@ import { MascotComponent } from '../mascot/mascot.component';
     .mood-welcome { background: linear-gradient(135deg, #E9E7FB, #F7F6FF); }
     .mood-birthday { background: linear-gradient(135deg, #FFE0EC, #FFB84F); }
 
-    .texts { position: relative; z-index: 1; flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding-bottom: 18px; }
+    .texts { position: relative; z-index: 1; flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding-bottom: 18px; }
     .date { margin: 0; font-size: 12px; color: #3D254D; }
-    .title { margin: 0; font-family: 'Jua', sans-serif; font-weight: 400; font-size: 23px; line-height: 1.15; }
-    .line { margin: 0; font-size: 13.5px; line-height: 1.35; color: #3D254D; }
+    .title { margin: 0; max-width: 100%; font-family: 'Jua', sans-serif; font-weight: 400; font-size: 23px; line-height: 1.15; overflow-wrap: anywhere; hyphens: auto; }
+    .line { margin: 0; font-size: clamp(12px, 3.5vw, 13.5px); line-height: 1.35; color: #3D254D; overflow-wrap: anywhere; }
     .mood-night .date, .mood-night .line { color: #E4E2F4; }
     .mood-welcome .line { color: #4A4860; }
-    .cta { margin-top: 4px; border: none; border-radius: 999px; padding: 8px 14px; background: #4037BE; color: #fff; font-family: 'Actor', sans-serif; font-size: 13px; font-weight: 700; cursor: pointer; }
+    .cta { margin-top: 4px; max-width: 100%; border: none; border-radius: 999px; padding: 8px 14px; text-align: left; background: #4037BE; color: #fff; font-family: 'Actor', sans-serif; font-size: 13px; font-weight: 700; cursor: pointer; }
     .cta:active { transform: scale(.97); }
     .chip { margin-top: 4px; border-radius: 999px; padding: 5px 11px; background: rgba(255, 255, 255, .78); font-size: 12px; }
     .mood-night .chip { background: rgba(255, 255, 255, .18); color: #fff; }
 
     /* Escenario: el perrito entero sobre su sombra, con aire para moverse */
-    .stage { position: relative; flex-shrink: 0; width: 154px; height: 184px; border: none; background: transparent; padding: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
-    .floor { position: absolute; left: 24px; bottom: 10px; width: 108px; height: 14px; border-radius: 50%; background: rgba(0, 0, 0, .12); }
-    .dog { position: absolute; left: 10px; bottom: 12px; width: 134px; height: 138px; transform-origin: 50% 100%; transition: transform .12s ease-out; pointer-events: none; user-select: none; }
+    .stage { --w: clamp(104px, 34vw, 154px); position: relative; flex-shrink: 0; width: var(--w); height: calc(var(--w) * 1.195); border: none; background: transparent; padding: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+    .floor { position: absolute; left: calc(var(--w) * .156); bottom: calc(var(--w) * .065); width: calc(var(--w) * .7); height: calc(var(--w) * .09); border-radius: 50%; background: rgba(0, 0, 0, .12); }
+    .dog { position: absolute; left: calc(var(--w) * .065); bottom: calc(var(--w) * .078); width: calc(var(--w) * .87); height: calc(var(--w) * .896); transform-origin: 50% 100%; transition: transform .12s ease-out; pointer-events: none; user-select: none; }
     /* Globo de diálogo: arriba del perrito, con su colita apuntándole */
     .bubble {
-      position: absolute; right: 8px; top: 6px; z-index: 2; max-width: 146px; padding: 5px 11px; border-radius: 14px; background: #fff; color: #4037BE;
+      position: absolute; right: 4px; top: 4px; z-index: 2; max-width: calc(var(--w) * .95); padding: 5px 10px; border-radius: 14px; background: #fff; color: #4037BE;
       font-family: 'Jua', sans-serif; font-size: 13px; line-height: 1.2; text-align: center; box-shadow: 0 2px 8px rgba(0, 0, 0, .12);
       transform-origin: 70% 100%;
     }
@@ -87,7 +87,7 @@ import { MascotComponent } from '../mascot/mascot.component';
   `],
   standalone: false
 })
-export class HomeGreetingComponent implements OnDestroy {
+export class HomeGreetingComponent implements OnDestroy, OnChanges, AfterViewInit {
   @Input() view: GreetingView | null = null;
   /** Entrada con salto y saludo: solo la primera vez que se abre el Home en la sesión. */
   @Input() animate = false;
@@ -96,6 +96,25 @@ export class HomeGreetingComponent implements OnDestroy {
   @Output() dogTap = new EventEmitter<void>();
 
   @ViewChild(MascotComponent) dog?: MascotComponent;
+
+  /** Tamaño del título (px): baja solo si el nombre o el idioma lo hacen largo, para no pisar al perrito. */
+  titleSize = 23;
+
+  constructor(private host: ElementRef<HTMLElement>) {}
+
+  ngOnChanges(): void { this.refit(); }
+  ngAfterViewInit(): void { setTimeout(() => this.refit()); }
+
+  @HostListener('window:resize')
+  refit(): void {
+    if (!this.view) return;
+    const stage = this.host.nativeElement.querySelector<HTMLElement>('.stage');
+    const card = this.host.nativeElement.querySelector<HTMLElement>('.greet');
+    const total = card?.clientWidth || this.host.nativeElement.clientWidth || window.innerWidth - 32;
+    // Ancho del texto = tarjeta − perrito − márgenes (si aún no se pintó el perrito, se estima por la pantalla).
+    const dog = stage?.offsetWidth || Math.min(154, Math.max(104, window.innerWidth * 0.34));
+    this.titleSize = fitGreetingTitle(this.view.title, total - dog - 22);
+  }
   /** Lo que dice ahora por un toque (si no, el globo del saludo). */
   say: string | null = null;
   /** Cambia en cada toque para volver a crear el globo y que «salte» otra vez. */

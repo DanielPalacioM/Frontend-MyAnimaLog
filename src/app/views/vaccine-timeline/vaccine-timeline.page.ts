@@ -66,7 +66,7 @@ ionViewWillEnter() {
   }
 
   private maybeStartTutorial(): void {
-    if (this.tourOpen || this.tutorialService.hasSeen('vaccine-timeline')) return;
+    if (this.tourOpen || !this.tutorialService.shouldShow('vaccine-timeline')) return;
     this.tourSteps = this.tutorialService.getSteps('vaccine-timeline');
     this.tourOpen = true;
   }

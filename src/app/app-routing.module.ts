@@ -2,6 +2,7 @@ import { NgModule } from '@angular/core';
 import { PreloadAllModules, RouterModule, Routes } from '@angular/router';
 import { sharedProfilesIntroGuard } from './guards/shared-profiles-intro.guard';
 import { claimGuard } from './guards/vet-link.guard';
+import { authGuard, guestGuard } from './guards/session.guard';
 
 const routes: Routes = [
   {
@@ -15,6 +16,7 @@ const routes: Routes = [
   },
   {
     path: 'login',
+    canActivate: [guestGuard],
     loadChildren: () => import('./views/login/login.module').then( m => m.LoginPageModule)
   },
 
@@ -173,6 +175,13 @@ const routes: Routes = [
     redirectTo: 'login'
   }
 ];
+
+// Pantallas públicas: no piden sesión. Todo lo demás exige sesión guardada (ver guards/session.guard.ts).
+// `vet` queda fuera: su ruta `vet/link` guarda el código de la clínica antes de mandar al login (vetLinkGuard).
+const PUBLIC_PATHS = ['', 'login', 'register', 'verify-email', 'recover-password', 'reset-password', 'reset-password/:token', 'claim/:token', 'vet', '**'];
+routes.forEach(r => {
+  if (!PUBLIC_PATHS.includes(r.path ?? '') && !r.redirectTo) r.canActivate = [...(r.canActivate ?? []), authGuard];
+});
 
 @NgModule({
   imports: [

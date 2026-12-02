@@ -152,7 +152,7 @@ export function birthdayAge(birthDate: string | null | undefined, now: Date): nu
  */
 export function buildGreeting(input: { name: string; now: Date; pets: PetLite[]; items: TodayItem[] }): GreetingView {
   const { now, pets, items } = input;
-  const name = (input.name || '').trim();
+  const name = shortGreetName(input.name || '');
   const hi = (base: string) => name ? `${base}, ${name}!` : `${base}!`;
   const date = capital(now.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' }));
 
@@ -309,3 +309,48 @@ export function dayTitle(key: string, now: Date): string {
 }
 
 export const todayKey = (now: Date = new Date()): string => localKey(now);
+
+// ---------------------------------------------------------------- Ajuste del título del saludo
+
+/**
+ * Tamaño (px) del título del saludo para que NO se pise con el perrito, sea cual sea el idioma o el largo del nombre.
+ * Parte de 23 px y baja según el largo total y la palabra más larga (esa no se parte: debe caber en `availablePx`).
+ * Nunca baja de 15 px (si aun así no cabe, el CSS parte la palabra).
+ */
+export function fitGreetingTitle(title: string, availablePx: number, max = 23, min = 15): number {
+  const text = (title || '').trim();
+  if (!text || !(availablePx > 0)) return max;
+  const CHAR = 0.56; // ancho medio de un carácter de la fuente del título, en múltiplos del tamaño
+  const MAX_LINES = 4;
+  const longest = Math.max(...text.split(/\s+/).map(w => w.length));
+  const byWord = availablePx / (longest * CHAR);                          // la palabra más larga cabe en una línea
+  const byLines = (MAX_LINES * availablePx) / (text.length * CHAR * 1.1); // y el título no pasa de ~4 líneas
+  const size = Math.min(max, byWord, byLines);
+  return Math.round(Math.max(min, size) * 10) / 10;
+}
+
+/** Nombre corto para el saludo: un nombre larguísimo se corta con "…" en vez de ocupar toda la tarjeta. */
+export function shortGreetName(name: string, maxChars = 18): string {
+  const n = (name || '').trim();
+  return n.length > maxChars ? `${n.slice(0, maxChars - 1).replace(/\s+$/, '')}…` : n;
+}
+
+// ---------------------------------------------------------------- Deslizar la semana
+
+/**
+ * Qué hacer al soltar el dedo sobre la semana: pasar a la siguiente (1), a la anterior (-1) o volver (0).
+ * Se pasa si el dedo recorrió más del 22 % del ancho o si fue un arrastre rápido (flick). `dx` negativo = hacia la izquierda.
+ */
+export function weekSwipeResult(dx: number, width: number, velocityPxPerMs: number): -1 | 0 | 1 {
+  if (!(width > 0)) return 0;
+  const passed = Math.abs(dx) > width * 0.22;
+  const flick = Math.abs(velocityPxPerMs) > 0.5 && Math.abs(dx) > 24;
+  if (!passed && !flick) return 0;
+  return dx < 0 ? 1 : -1;
+}
+
+/** Límite del arrastre: no se puede llevar la semana más allá de la vecina (con un poco de resistencia). */
+export function clampWeekDrag(dx: number, width: number): number {
+  const lim = Math.max(0, width);
+  return Math.max(-lim, Math.min(lim, dx));
+}

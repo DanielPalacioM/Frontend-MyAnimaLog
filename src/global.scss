@@ -40,6 +40,20 @@
 
 :root {
   color-scheme: light;
+  /* Alto del menú de abajo (sin la zona de gestos). Todas las pantallas con menú dejan este espacio DENTRO de su
+     tarjeta blanca (padding-bottom), no fuera: si queda fuera se ve una franja del color de fondo (naranja). */
+  --tab-bar-h: 76px;
+  --tab-space: calc(var(--tab-bar-h) + env(safe-area-inset-bottom, 0px));
+}
+
+/* Mientras el tutorial está abierto, el botón flotante de la IA y el mini chat no se ven ni se tocan. */
+body.tour-open app-ai-fab,
+body.tour-open app-ai-mini-chat { display: none !important; }
+
+/* Que el navegador/WebView no agrande el texto por su cuenta (letra "grande" del teléfono) y descuadre las vistas. */
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
 }
 
 /* ===================================
