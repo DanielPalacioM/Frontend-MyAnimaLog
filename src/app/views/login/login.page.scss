@@ -55,7 +55,7 @@ ion-content.login-content {
 }
 
 .login-box {
-  width: min(100%, 300px);
+  width: min(100%, 290px);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -67,17 +67,17 @@ ion-content.login-content {
   margin: 0;
   font-family: 'Itim', cursive;
   color: $brown-text;
-  font-size: clamp(26px, 8vw, 34px);
+  font-size: clamp(28px, 9vw, 36px);
   line-height: 1.1;
 }
 
 .dog-img {
   display: block;
   width: auto;
-  height: clamp(64px, 12dvh, 100px);
-  max-width: 45%;
+  height: clamp(110px, 21dvh, 180px);
+  max-width: 100%;
   object-fit: contain;
-  margin: clamp(4px, 1.2dvh, 12px) auto clamp(-10px, -1dvh, -4px);
+  margin: clamp(6px, 2dvh, 18px) auto clamp(8px, 1.6dvh, 14px);
   position: relative;
   z-index: 2;
 }
@@ -96,7 +96,7 @@ ion-content.login-content {
   width: 100%;
   background: $brown;
   border-radius: 999px;
-  padding: clamp(9px, 1.4dvh, 12px) 18px;
+  padding: clamp(13px, 2dvh, 18px) 22px;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -142,7 +142,7 @@ ion-content.login-content {
 }
 
 .btn-signup {
-  width: min(100%, 220px);
+  width: min(100%, 180px);
   background: #fd0d0d;
   color: #fff;
   border: none;
@@ -249,6 +249,6 @@ ion-content.login-content {
 
 /* ---------- Pantallas muy bajitas (celular horizontal o pequeño) ---------- */
 @media (max-height: 560px) {
-  .dog-img { height: 72px; }
+  .dog-img { height: 96px; }
   .login { align-items: flex-start; }
 }
