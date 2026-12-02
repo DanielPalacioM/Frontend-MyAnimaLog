@@ -14,7 +14,7 @@ ion-content.login-content {
 }
 
 .login {
-  --u: min(calc(100vw / 402), calc(100dvh / 810));
+  --u: calc(min(calc(100vw / 402), calc(100dvh / 810)) * 0.9);  /* 0.9: todo un poco más pequeño que el diseño */
   position: absolute;
   inset: 0;
   overflow: hidden;
@@ -57,7 +57,7 @@ ion-content.login-content {
   text-align: center;
   font-family: 'Jua', sans-serif;
   font-weight: 400;
-  font-size: calc(var(--u) * 40);
+  font-size: calc(var(--u) * 44.5);  /* el título conserva su tamaño grande */
   line-height: 1.1;
   text-shadow: 0 4px 4px rgba(0, 0, 0, 0.25);
   white-space: nowrap;
