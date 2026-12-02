@@ -18,6 +18,7 @@
     "src/**/claim*.spec.ts",
     "src/**/tutorial-*.spec.ts",
     "src/**/i18n*.spec.ts",
+    "src/**/dom-translator.spec.ts",
     "src/**/auth-interceptor.spec.ts",
     "src/**/session.guard.spec.ts",
     "src/**/next-dose*.spec.ts",

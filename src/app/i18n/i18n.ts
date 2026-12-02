@@ -1,5 +1,7 @@
 import { Injectable, NgModule, Pipe, PipeTransform } from '@angular/core';
 import { EN } from './en';
+import { EN_APP } from './en-app';
+import { startDomTranslator } from './dom-translator';
 
 /**
  * Idioma de la app. **Español por defecto**; el inglés es una opción en Perfil → Idioma.
@@ -8,6 +10,7 @@ import { EN } from './en';
  */
 export type Lang = 'es' | 'en';
 export const LANG_KEY = 'language';
+const ALL: Record<string, string> = { ...EN_APP, ...EN };
 
 /** Lee el idioma guardado; cualquier valor raro (o ninguno) es español. */
 export function readLang(storage: Pick<Storage, 'getItem'> = localStorage): Lang {
@@ -19,7 +22,7 @@ export function readLang(storage: Pick<Storage, 'getItem'> = localStorage): Lang
 }
 
 /** Traduce un texto escrito en español. Sin traducción devuelve el mismo texto. */
-export function translate(text: string, lang: Lang, dict: Record<string, string> = EN): string {
+export function translate(text: string, lang: Lang, dict: Record<string, string> = ALL): string {
   return lang === 'en' ? dict[text] ?? text : text;
 }
 
@@ -29,6 +32,7 @@ export class I18nService {
 
   constructor() {
     this.apply();
+    if (this.lang === 'en') startDomTranslator();
   }
 
   t(text: string): string {

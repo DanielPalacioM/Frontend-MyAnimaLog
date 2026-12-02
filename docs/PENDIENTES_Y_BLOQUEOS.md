@@ -88,7 +88,7 @@ Se cambiaron en el código pero **no se pudieron probar aquí**; revisar en el A
 2. **Letra del sistema:** con "Tamaño de fuente" grande en Ajustes, la app ya no debe agrandar el texto (se fija el zoom del WebView en 100 %; es una decisión: se pierde el aumento de letra por accesibilidad).
 3. **Teclado:** al escribir en el login o el registro, comprobar que el campo no queda tapado.
 4. **Sesión:** cerrar la app del todo y volver a abrirla: debe entrar directo al Inicio.
-5. **Inglés:** solo cubre login, registro, menú de abajo, perfil y accesos del Home; el resto sigue en español.
+5. **Inglés:** un traductor de pantalla cubre toda la app con el diccionario `en-app.ts`; revisar en el celular qué textos siguen en español (mensajes de error del backend y respuestas de la IA no se traducen).
 
 ## 4. Decisiones del equipo (no son de código)
 

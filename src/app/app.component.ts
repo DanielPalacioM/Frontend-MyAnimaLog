@@ -1,6 +1,7 @@
 import { Component } from '@angular/core';
 import { NavigationCancel, NavigationEnd, NavigationError, Router } from '@angular/router';
 import { filter, take } from 'rxjs/operators';
+import { I18nService } from './i18n/i18n';
 
 /** Tiempo mínimo de la pantalla de carga: lo que tarda el perrito en entrar y agitar la pata 3 veces. */
 export const SPLASH_MIN_MS = 1700;
@@ -12,7 +13,8 @@ export const SPLASH_MIN_MS = 1700;
   standalone: false,
 })
 export class AppComponent {
-  constructor(router: Router) {
+  constructor(router: Router, _i18n: I18nService) {
+    // crea el servicio de idioma al arrancar: en inglés activa el traductor de pantalla
     // La pantalla de carga (src/index.html) se va cuando ya hay una pantalla abierta, sin cortar el saludo
     router.events.pipe(
       filter(e => e instanceof NavigationEnd || e instanceof NavigationCancel || e instanceof NavigationError),
