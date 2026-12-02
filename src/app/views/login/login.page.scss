@@ -36,7 +36,8 @@ ion-content.login-content {
   transform: translate(-50%, calc(-50% + var(--u) * 20));
 }
 
-/* Olas del diseño (Rectangle 15 y 16) */
+/* Olas del diseño (Rectangle 15 y 16): conservan su tamaño original aunque el resto se achique al 90 % */
+.waves { position: absolute; inset: 0; transform: scale(1.1111); pointer-events: none; }
 .wave { position: absolute; display: block; max-width: none; pointer-events: none; }
 .wave-top { left: calc(var(--u) * -92); top: calc(var(--u) * -121); width: calc(var(--u) * 552); height: calc(var(--u) * 290); }
 .wave-bottom {
