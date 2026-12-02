@@ -1,107 +1,97 @@
 /* ============================================
-   LOGIN · centrado y adaptable a cualquier celular
-   Las medidas usan clamp()/dvh para que se ajusten al alto y al ancho de la pantalla.
+   LOGIN · igual al diseño de Figma (frame "Login", 402 × 874)
+   Todo se mide con --u: 1 --u = 1 px del diseño, escalado para que el lienzo (402 × 810) quepa en cualquier celular.
+   Las coordenadas son las del Figma; el lienzo empieza en y = 60 del diseño.
 ============================================ */
-$brown: #3a2c1d;
-$brown-text: #935F44;
-$wave: #feaf38;
+$orange: #feaf38;
 
 ion-content.login-content {
   --background: #ffc671;
   --padding-start: 0;
   --padding-end: 0;
+  --padding-top: 0;
+  --padding-bottom: 0;
 }
 
-/* ---------- Fondo con olas ---------- */
-.bg {
-  position: fixed;
+.login {
+  --u: min(calc(100vw / 402), calc(100dvh / 810));
+  position: absolute;
   inset: 0;
-  pointer-events: none;
-  z-index: 0;
   overflow: hidden;
+  background: #ffc671;
+  font-family: 'Actor', sans-serif;
 }
 
-.wave {
+/* Franjas naranjas a todo lo ancho, por si el lienzo no llega a los bordes */
+.band { position: absolute; left: 0; right: 0; background: $orange; }
+.band.top { top: 0; height: calc(var(--u) * 50); }
+.band.bottom { bottom: 0; height: calc(var(--u) * 60); }
+
+.stage {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: calc(var(--u) * 402);
+  height: calc(var(--u) * 810);
+  transform: translate(-50%, calc(-50% + var(--u) * 20));
+}
+
+/* Olas del diseño (Rectangle 15 y 16) */
+.wave { position: absolute; display: block; max-width: none; pointer-events: none; }
+.wave-top { left: calc(var(--u) * -92); top: calc(var(--u) * -121); width: calc(var(--u) * 552); height: calc(var(--u) * 290); }
+.wave-bottom {
+  /* centro en el diseño: (210.1, 823.8); está girada -177.81° */
+  width: calc(var(--u) * 525.1);
+  height: calc(var(--u) * 252.348);
+  left: calc(var(--u) * -52.45);
+  top: calc(var(--u) * 637.6);
+  transform: rotate(-177.81deg);
+}
+
+.title {
   position: absolute;
   left: 0;
-  width: 100%;
-  height: clamp(120px, 30dvh, 320px);
-  background-repeat: no-repeat;
-  background-size: 100% 100%;
-}
-
-.wave.top {
-  top: 0;
-  background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 220" preserveAspectRatio="none"><path fill="%23feaf38" d="M0,80 C220,10 420,10 720,70 C1020,130 1220,110 1440,80 L1440,0 L0,0 Z"/></svg>');
-}
-
-.wave.bottom {
-  bottom: 0;
-  background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 260" preserveAspectRatio="none"><path fill="%23feaf38" d="M0,200 C200,120 420,140 720,170 C1020,200 1240,220 1440,200 L1440,260 L0,260 Z"/></svg>');
-}
-
-/* ---------- Centro de la pantalla ---------- */
-.login {
-  position: relative;
-  z-index: 1;
-  min-height: 100%;
-  display: flex;
-  align-items: center;       /* centrado vertical */
-  justify-content: center;   /* centrado horizontal */
-  padding:
-    calc(env(safe-area-inset-top, 0px) + clamp(12px, 3dvh, 28px))
-    clamp(16px, 6vw, 32px)
-    calc(env(safe-area-inset-bottom, 0px) + clamp(12px, 3dvh, 28px));
-}
-
-.login-box {
-  width: min(100%, 290px);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
+  right: 0;
+  top: calc(var(--u) * 24);   /* 84 - 60 */
+  margin: 0;
   text-align: center;
-}
-
-/* ---------- Título e imagen ---------- */
-.title {
-  margin: 0;
-  font-family: 'Itim', cursive;
-  color: $brown-text;
-  font-size: clamp(28px, 9vw, 36px);
+  font-family: 'Jua', sans-serif;
+  font-weight: 400;
+  font-size: calc(var(--u) * 40);
   line-height: 1.1;
+  text-shadow: 0 4px 4px rgba(0, 0, 0, 0.25);
+  white-space: nowrap;
 }
+.title .white { color: #fff; }
+.title .black { color: #000; }
 
+/* El perro apoya las patas justo sobre la casilla de correo */
 .dog-img {
-  display: block;
-  width: auto;
-  height: clamp(110px, 21dvh, 180px);
-  max-width: 100%;
-  object-fit: contain;
-  margin: clamp(6px, 2dvh, 18px) auto clamp(8px, 1.6dvh, 14px);
-  position: relative;
-  z-index: 2;
+  position: absolute;
+  left: calc(var(--u) * 132);
+  top: calc(var(--u) * 117);  /* 177 - 60 */
+  width: calc(var(--u) * 140);
+  height: calc(var(--u) * 229);
+  object-fit: cover;
 }
 
-/* ---------- Formulario ---------- */
-.form {
-  width: 100%;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: clamp(8px, 1.3dvh, 11px);
-  margin: 0;
-}
+.form { position: absolute; inset: 0; margin: 0; }
 
 .pill {
-  width: 100%;
-  background: $brown;
-  border-radius: 999px;
-  padding: clamp(13px, 2dvh, 18px) 22px;
+  position: absolute;
+  left: calc(var(--u) * 58);
+  width: calc(var(--u) * 290);
+  height: calc(var(--u) * 61);
+  border-radius: calc(var(--u) * 30);
+  background: rgba(0, 0, 0, 0.68);
   display: flex;
   align-items: center;
   gap: 8px;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+  padding: 0 calc(var(--u) * 20) 0 calc(var(--u) * 22);
+  box-sizing: border-box;
 }
+.pill-email { top: calc(var(--u) * 346); }  /* 406 - 60 */
+.pill-pass { top: calc(var(--u) * 422); }   /* 482 - 60 */
 
 .pill input {
   flex: 1;
@@ -110,122 +100,94 @@ ion-content.login-content {
   outline: none;
   background: transparent;
   font-family: inherit;
-  font-size: 16px;            /* 16px evita el zoom automático al enfocar en celulares */
+  font-size: max(16px, calc(var(--u) * 15));  /* 16 px mínimo: evita el zoom al enfocar en celulares */
   color: #fff;
 }
-
-.pill input::placeholder {
-  color: rgba(255, 255, 255, 0.62);
-}
-
-.pill:focus-within {
-  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.55), 0 2px 6px rgba(0, 0, 0, 0.15);
-}
+.pill input::placeholder { color: #fff; opacity: 1; }
+.pill:focus-within { box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.55); }
 
 .eye {
   flex: none;
-  width: 28px;
-  height: 28px;
+  width: calc(var(--u) * 29);
+  height: calc(var(--u) * 30);
+  min-width: 28px;
+  min-height: 28px;
   border: none;
   cursor: pointer;
   background: url('../../../assets/images/esconder.png') no-repeat center center;
-  background-size: 20px 20px;
+  background-size: contain;
 }
 
 .forgot {
-  font-size: 13px;
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(var(--u) * 514);  /* 579 - 60 - ajuste de línea */
+  text-align: center;
+  font-size: max(13px, calc(var(--u) * 15));
   color: #000;
   cursor: pointer;
-  padding: 4px 8px;
-  text-decoration: underline;
-  text-underline-offset: 2px;
+  line-height: calc(var(--u) * 24);
 }
 
 .btn-signup {
-  width: min(100%, 180px);
-  background: #fd0d0d;
-  color: #fff;
+  position: absolute;
+  left: calc(var(--u) * 113);
+  top: calc(var(--u) * 565);  /* 625 - 60 */
+  width: calc(var(--u) * 180);
+  height: calc(var(--u) * 57);
   border: none;
-  border-radius: 999px;
-  padding: clamp(10px, 1.5dvh, 13px);
+  border-radius: calc(var(--u) * 30);
+  background: rgba(253, 13, 13, 0.94);
+  color: #fff;
   font-family: inherit;
-  font-size: 15px;
+  font-size: max(14px, calc(var(--u) * 16));
   cursor: pointer;
-  margin-top: clamp(0px, 0.8dvh, 6px);
 }
+.btn-signup:active { transform: scale(0.98); }
 
-.btn-signup:active {
-  transform: scale(0.98);
-}
-
-/* ---------- Divisor ---------- */
+/* "O continúa con" y las dos líneas (x 38–145 y 258–365, y 728) */
 .divider {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin: clamp(2px, 1dvh, 8px) 0 0;
-}
-
-.divider::before,
-.divider::after {
-  content: '';
-  flex: 1;
-  border-bottom: 1px solid #000;
-}
-
-.divider span {
-  font-size: 12px;
+  position: absolute;
+  left: calc(var(--u) * 145);
+  width: calc(var(--u) * 113);
+  top: calc(var(--u) * 655);  /* 719 - 60 - ajuste de línea */
+  text-align: center;
+  font-size: max(12px, calc(var(--u) * 15));
   color: #000;
+  line-height: calc(var(--u) * 24);
   white-space: nowrap;
 }
-
-/* ---------- Google y registro ---------- */
-.socials {
-  display: flex;
-  justify-content: center;
-  gap: clamp(24px, 9vw, 40px);
+.line {
+  position: absolute;
+  top: calc(var(--u) * 668);  /* 728 - 60 */
+  width: calc(var(--u) * 107);
+  height: 1px;
+  background: rgba(0, 0, 0, 0.68);
 }
+.line-left { left: calc(var(--u) * 38); }
+.line-right { left: calc(var(--u) * 258); }
 
-.social {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
-}
-
-.social small {
-  font-size: 12px;
-  color: #3a2c1d;
-}
-
+/* Google y registro (50 × 50, y 764) */
 .social-btn {
-  width: 44px;
-  height: 44px;
+  position: absolute;
+  top: calc(var(--u) * 704);  /* 764 - 60 */
+  width: calc(var(--u) * 50);
+  height: calc(var(--u) * 50);
+  min-width: 44px;
+  min-height: 44px;
   padding: 0;
   border: none;
-  border-radius: 50%;
   background: transparent;
   cursor: pointer;
   display: grid;
   place-items: center;
-  transition: transform 0.2s ease;
 }
-
-.social-btn:active {
-  transform: scale(0.94);
-}
-
-.social-btn img {
-  width: 36px;
-  height: 36px;
-  object-fit: contain;
-}
-
-.gmail-btn.loading {
-  opacity: 0.6;
-  pointer-events: none;
-}
+.gmail-btn { left: calc(var(--u) * 132); }
+.register-btn { left: calc(var(--u) * 202); }
+.social-btn:active { transform: scale(0.94); }
+.social-btn img { width: 100%; height: 100%; object-fit: cover; }
+.gmail-btn.loading { opacity: 0.6; pointer-events: none; }
 
 /* ---------- Respaldo de Google (hoja inferior) ---------- */
 .google-fallback {
@@ -245,10 +207,4 @@ ion-content.login-content {
 
 .google-fallback-btn {
   min-height: 44px;
-}
-
-/* ---------- Pantallas muy bajitas (celular horizontal o pequeño) ---------- */
-@media (max-height: 560px) {
-  .dog-img { height: 96px; }
-  .login { align-items: flex-start; }
 }

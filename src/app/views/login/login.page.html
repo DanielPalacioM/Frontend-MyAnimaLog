@@ -1,19 +1,19 @@
 <ion-content [fullscreen]="true" class="login-content">
-  <!-- fondo con olas -->
-  <div class="bg" aria-hidden="true">
-    <div class="wave top"></div>
-    <div class="wave bottom"></div>
-  </div>
+  <!-- Lienzo con las medidas del diseño de Figma (402 px de ancho), escalado al tamaño del celular -->
+  <div class="login">
+    <div class="band top" aria-hidden="true"></div>
+    <div class="band bottom" aria-hidden="true"></div>
 
-  <!-- Todo el login va en el centro de la pantalla, en cualquier tamaño de celular -->
-  <main class="login">
-    <div class="login-box">
-      <h1 class="title">MyAnimaLog</h1>
+    <main class="stage">
+      <img class="wave wave-top" src="assets/images/Login/wave-top.svg" alt="" aria-hidden="true" />
+      <img class="wave wave-bottom" src="assets/images/Login/wave-bottom.svg" alt="" aria-hidden="true" />
 
-      <img class="dog-img" src="assets/images/login dog.png" alt="Perrito de MyAnimaLog">
+      <h1 class="title"><span class="white">MyAnima</span><span class="black">Log</span></h1>
+
+      <img class="dog-img" src="assets/images/Login/dog.png" alt="Perrito de MyAnimaLog">
 
       <form class="form" (ngSubmit)="onLogin()" novalidate>
-        <div class="pill">
+        <div class="pill pill-email">
           <input
             type="email"
             inputmode="email"
@@ -26,7 +26,7 @@
             name="email" />
         </div>
 
-        <div class="pill">
+        <div class="pill pill-pass">
           <input
             [type]="passwordVisible ? 'text' : 'password'"
             autocomplete="current-password"
@@ -49,25 +49,18 @@
         <button type="submit" class="btn-signup">{{ 'Iniciar sesión' | t }}</button>
 
         <div class="divider"><span>{{ 'O continúa con' | t }}</span></div>
+        <span class="line line-left" aria-hidden="true"></span>
+        <span class="line line-right" aria-hidden="true"></span>
 
-        <div class="socials">
-          <div class="social">
-            <button type="button" class="social-btn gmail-btn" [class.loading]="googleLoading" [attr.aria-label]="'Continuar con Google' | t" (click)="onGoogleButtonClick()">
-              <img src="assets/images/google.png" alt="" />
-            </button>
-            <small>Google</small>
-          </div>
-
-          <div class="social">
-            <button type="button" class="social-btn register-btn" [attr.aria-label]="'Crear una cuenta' | t" (click)="goToRegister()">
-              <img src="assets/images/logo app.png" alt="" />
-            </button>
-            <small>{{ 'Crear cuenta' | t }}</small>
-          </div>
-        </div>
+        <button type="button" class="social-btn gmail-btn" [class.loading]="googleLoading" [attr.aria-label]="'Continuar con Google' | t" (click)="onGoogleButtonClick()">
+          <img src="assets/images/google.png" alt="" />
+        </button>
+        <button type="button" class="social-btn register-btn" [attr.aria-label]="'Crear una cuenta' | t" (click)="goToRegister()">
+          <img src="assets/images/logo app.png" alt="" />
+        </button>
       </form>
-    </div>
-  </main>
+    </main>
+  </div>
 
   <!-- Respaldo: solo aparece si Google no pudo mostrar el selector flotante de cuentas -->
   <app-bottom-sheet
