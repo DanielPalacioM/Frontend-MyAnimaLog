@@ -22,10 +22,24 @@ ion-content.login-content {
   font-family: 'Actor', sans-serif;
 }
 
-/* Franjas naranjas a todo lo ancho, por si el lienzo no llega a los bordes */
-.band { position: absolute; left: 0; right: 0; background: $orange; }
-.band.top { top: 0; height: calc(var(--u) * 50); }
-.band.bottom { bottom: 0; height: calc(var(--u) * 60); }
+/* Olas de fondo: las de siempre, a todo lo ancho */
+.bg-wave {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: clamp(120px, 30dvh, 320px);
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+  pointer-events: none;
+}
+.bg-wave.top {
+  top: 0;
+  background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 220" preserveAspectRatio="none"><path fill="%23feaf38" d="M0,80 C220,10 420,10 720,70 C1020,130 1220,110 1440,80 L1440,0 L0,0 Z"/></svg>');
+}
+.bg-wave.bottom {
+  bottom: 0;
+  background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 260" preserveAspectRatio="none"><path fill="%23feaf38" d="M0,200 C200,120 420,140 720,170 C1020,200 1240,220 1440,200 L1440,260 L0,260 Z"/></svg>');
+}
 
 .stage {
   position: absolute;
@@ -34,19 +48,6 @@ ion-content.login-content {
   width: calc(var(--u) * 402);
   height: calc(var(--u) * 810);
   transform: translate(-50%, calc(-50% + var(--u) * 20));
-}
-
-/* Olas del diseño (Rectangle 15 y 16): conservan su tamaño original aunque el resto se achique al 90 % */
-.waves { position: absolute; inset: 0; transform: scale(1.1111); pointer-events: none; }
-.wave { position: absolute; display: block; max-width: none; pointer-events: none; }
-.wave-top { left: calc(var(--u) * -92); top: calc(var(--u) * -121); width: calc(var(--u) * 552); height: calc(var(--u) * 290); }
-.wave-bottom {
-  /* centro en el diseño: (210.1, 823.8); está girada -177.81° */
-  width: calc(var(--u) * 525.1);
-  height: calc(var(--u) * 252.348);
-  left: calc(var(--u) * -52.45);
-  top: calc(var(--u) * 637.6);
-  transform: rotate(-177.81deg);
 }
 
 .title {
