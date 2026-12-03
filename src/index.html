@@ -27,7 +27,7 @@
 <body>
   <!-- Pantalla de carga: el perrito salta y saluda mientras arranca la app. AppComponent la quita al abrir la primera pantalla. -->
   <div id="boot-splash" aria-label="Cargando MyAnimaLog" role="status">
-    <img src="assets/images/Splash/perrito.png" alt="" width="150" height="150" />
+    <img src="assets/images/Splash/perrito-saluda.svg" alt="" width="190" height="195" />
     <p><span class="a">MyAnima</span><span class="b">Log</span></p>
   </div>
   <style>
@@ -36,20 +36,12 @@
       padding-bottom: 64px; box-sizing: border-box;
       background: linear-gradient(180deg, rgba(255,198,113,.58) 49.55%, rgba(218,165,84,.58) 71.13%, rgba(181,131,56,.58) 91.6%), #FFB84F;
       transition: opacity .35s ease; }
-    #boot-splash img { width: 150px; height: 150px; object-fit: contain; transform-origin: 50% 100%; animation: boot-hop 1.7s ease-in-out both; }
+    /* el SVG trae margen de sobra (viewBox ampliado) para que el salto y las orejas no se corten; los márgenes negativos lo compensan */
+    #boot-splash img { width: 190px; height: 195px; margin: -25px 0 -20px; display: block; }
     #boot-splash p { margin: 0; font: 400 40px/1.25 'Jua', 'Actor', system-ui, sans-serif; text-align: center; white-space: nowrap; }
     #boot-splash .a { color: #000; }
     #boot-splash .b { color: #fff; }
     #boot-splash.gone { opacity: 0; pointer-events: none; }
-    /* el perrito entra con un saltito y se queda quieto */
-    @keyframes boot-hop {
-      0% { transform: translateY(18px) scale(.92); opacity: 0; }
-      35% { transform: translateY(-14px) scale(1.02); opacity: 1; }
-      55% { transform: translateY(0) scale(1); }
-      70% { transform: translateY(-7px); }
-      85%, 100% { transform: translateY(0); }
-    }
-    @media (prefers-reduced-motion: reduce) { #boot-splash img { animation: none; } }
   </style>
   <app-root></app-root>
 </body>
