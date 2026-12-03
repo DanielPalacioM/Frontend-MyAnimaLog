@@ -17,6 +17,9 @@
   <!-- add to homescreen for ios -->
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap" />
   <script src="https://accounts.google.com/gsi/client" async defer></script>
 
 </head>
@@ -24,15 +27,29 @@
 <body>
   <!-- Pantalla de carga: el perrito salta y saluda mientras arranca la app. AppComponent la quita al abrir la primera pantalla. -->
   <div id="boot-splash" aria-label="Cargando MyAnimaLog" role="status">
-    <img src="assets/images/mascota-animada.svg" alt="" width="150" height="150" />
-    <p>MyAnimaLog</p>
+    <img src="assets/images/Splash/perrito.png" alt="" width="150" height="150" />
+    <p><span class="a">MyAnima</span><span class="b">Log</span></p>
   </div>
   <style>
-    #boot-splash { position: fixed; inset: 0; z-index: 100000; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
-      background: linear-gradient(160deg, #FFF4E0, #FFE1AE); transition: opacity .35s ease; }
-    #boot-splash img { width: 150px; height: 150px; }
-    #boot-splash p { margin: 0; font: 700 22px/1 'Jua', 'Actor', system-ui, sans-serif; color: #3D254D; letter-spacing: .3px; }
+    /* Igual al diseño "FIRST" de Figma: naranja #FFB84F con velo que oscurece hacia abajo */
+    #boot-splash { position: fixed; inset: 0; z-index: 100000; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding-bottom: 64px; box-sizing: border-box;
+      background: linear-gradient(180deg, rgba(255,198,113,.58) 49.55%, rgba(218,165,84,.58) 71.13%, rgba(181,131,56,.58) 91.6%), #FFB84F;
+      transition: opacity .35s ease; }
+    #boot-splash img { width: 150px; height: 150px; object-fit: contain; transform-origin: 50% 100%; animation: boot-hop 1.7s ease-in-out both; }
+    #boot-splash p { margin: 0; font: 400 40px/1.25 'Jua', 'Actor', system-ui, sans-serif; text-align: center; white-space: nowrap; }
+    #boot-splash .a { color: #000; }
+    #boot-splash .b { color: #fff; }
     #boot-splash.gone { opacity: 0; pointer-events: none; }
+    /* el perrito entra con un saltito y se queda quieto */
+    @keyframes boot-hop {
+      0% { transform: translateY(18px) scale(.92); opacity: 0; }
+      35% { transform: translateY(-14px) scale(1.02); opacity: 1; }
+      55% { transform: translateY(0) scale(1); }
+      70% { transform: translateY(-7px); }
+      85%, 100% { transform: translateY(0); }
+    }
+    @media (prefers-reduced-motion: reduce) { #boot-splash img { animation: none; } }
   </style>
   <app-root></app-root>
 </body>
